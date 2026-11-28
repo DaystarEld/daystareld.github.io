@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The core “crystal seed” traits of everyone I’ve fallen deeply in love with: heroic kindness, agentic optimism, unflinching openness, and geeky play.">
+    <meta name="author" content="Daystar Eld">
+    <meta property="og:title" content="Crystal Seeds of Love">
+    <meta property="og:description" content="The core “crystal seed” traits of everyone I’ve fallen deeply in love with: heroic kindness, agentic optimism, unflinching openness, and geeky play.">
+    <meta property="og:type" content="article">
+    <title>Crystal Seeds of Love - Daystar Eld</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --panel: #0f0f0f;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --accent: #047857;
+            --accent-2: #10b981;
+            --border: #1a1a1a;
+            --link: #34d399;
+            --phthalo: #123524;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+            color: var(--text);
+            background: radial-gradient(1200px 800px at 80% -200px, rgba(18, 53, 36, 0.15), transparent 60%),
+                        radial-gradient(900px 600px at -200px 20%, rgba(16, 185, 129, 0.08), transparent 60%),
+                        var(--bg);
+            line-height: 1.65;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(8px);
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.45));
+            border-bottom: 1px solid var(--border);
+            z-index: 10;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: var(--text);
+        }
+
+        .brand a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand a:hover {
+            color: var(--accent);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            gap: 16px;
+        }
+
+        nav a {
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            text-decoration: none;
+        }
+
+        nav a[href*="pokemon"], nav a[href*="rationally-writing"] {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 600;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-button {
+            padding: 8px;
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border: none;
+            background: transparent;
+        }
+
+        .icon-button:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        #search-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 20vh;
+        }
+
+        .search-container {
+            width: 90%;
+            max-width: 600px;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 18px;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        #search-results {
+            margin-top: 16px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .search-result-item {
+            display: block;
+            padding: 12px 16px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .search-result-item:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-meta {
+            font-size: 0.85em;
+            color: var(--muted);
+        }
+
+        article {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .article-header {
+            margin-bottom: 40px;
+        }
+
+        .article-title {
+            font-size: clamp(28px, 5vw, 44px);
+            line-height: 1.15;
+            margin: 0 0 16px 0;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 600;
+        }
+
+        .article-meta {
+            color: var(--muted);
+            font-size: 0.9em;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .article-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .article-content {
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .article-content h2 {
+            margin-top: 48px;
+            margin-bottom: 16px;
+            font-size: 1.8em;
+        }
+
+        .article-content h3 {
+            margin-top: 32px;
+            margin-bottom: 12px;
+            font-size: 1.4em;
+        }
+
+        .article-content p {
+            margin: 20px 0;
+        }
+
+        .article-content a {
+            color: var(--link);
+            text-decoration: underline;
+            text-decoration-color: rgba(52, 211, 153, 0.3);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 2px;
+        }
+
+        .article-content a:hover {
+            text-decoration-color: var(--link);
+        }
+
+        .article-content ul, .article-content ol {
+            margin: 20px 0;
+            padding-left: 28px;
+        }
+
+        .article-content li {
+            margin: 8px 0;
+        }
+
+        .article-content blockquote {
+            margin: 28px 0;
+            padding: 16px 24px;
+            border-left: 4px solid var(--accent);
+            background: rgba(4, 120, 87, 0.05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .article-content code {
+            background: var(--panel);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .article-content pre {
+            background: var(--panel);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+        }
+
+        .article-content pre code {
+            padding: 0;
+            background: none;
+        }
+
+        .article-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+
+        .article-footer {
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(4, 120, 87, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 0.85em;
+            color: var(--link);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 24px;
+            color: var(--link);
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 8px;
+            }
+            
+            nav a {
+                padding: 6px 10px;
+                font-size: 0.9em;
+            }
+        }
+
+        .article-content blockquote p {
+            margin: 14px 0;
+        }
+
+        /* Photos */
+        .article-content figure {
+            margin: 32px auto;
+        }
+
+        .article-content figure img {
+            display: block;
+            width: 100%;
+            margin: 0;
+        }
+
+        .article-content figure.photo-medium { max-width: 520px; }
+        .article-content figure.photo-small { max-width: 340px; }
+
+        .article-content .photo-pair {
+            display: flex;
+            gap: 16px;
+            max-width: 540px;
+        }
+
+        .article-content .photo-pair img {
+            flex-basis: 0;
+            min-width: 0;
+            width: auto;
+        }
+
+        .article-content figcaption {
+            margin-top: 10px;
+            text-align: center;
+            font-style: italic;
+            color: var(--muted);
+            font-size: 0.95em;
+        }
+
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
+
+    <link rel="canonical" href="https://daystareld.com/blog/crystal-seeds-of-love/">
+</head>
+<body>
+    <header>
+        <div class="container nav">
+            <div class="brand"><a href="/">Daystar Eld</a></div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+            <nav aria-label="Primary">
+                <ul>
+                    <li><a href="/pokemon/">Pokemon: TOoS</a></li>
+                    <li><a href="/rationally-writing/">Rationally Writing</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/stories/">Stories</a></li>
+                    <li><a href="https://www.patreon.com/c/daystareld" target="_blank" rel="noopener">Support</a></li>
+                </ul>
+            </nav>
+          <div class="nav-icons">
+            <button class="icon-button" onclick="toggleSearch()" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+            </button>
+            <a href="/feed.xml" class="icon-button" aria-label="RSS Feed" target="_blank">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1"></circle>
+              </svg>
+            </a>
+          </div>
+        </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <article>
+            <a href="/blog/" class="back-link">← Back to Blog</a>
+            
+            <div class="article-header">
+                <h1 class="article-title">Crystal Seeds of Love</h1>
+                <div class="article-meta">
+                    <span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        November 27, 2026
+                    </span>
+                    <span>📁 Personal</span>
+                </div>
+            </div>
+
+            <div class="article-content">
+<p>I’ve been reading <a href="https://www.starrygulf.com/p/why-do-we-fall-in-love-with-someone">Starry Gulf</a>’s excellent and ambitious attempt to communicate what Love is and how to properly pursue it. One post includes a guide to conceptualizing the “Crystal Seed” traits of the people you expect to fall in love with.</p>
+
+<p>I’ve had a decent sense of this for myself for years, but I figured writing them out would be useful, both for me and others who might see themselves in it and want to fill out my Date Me doc.</p>
+
+<p>So as Ivy’s guide suggests, first I’ll list the general traits I think are pretty core to everyone I’ve fallen deeply in love with, and which I can’t imagine someone I deeply love not having:</p>
+
+<p><strong>Kind</strong> - This is not about being kind to <em>me</em>, that’s table stakes for any relationship, and honestly I can forgive quite a bit of unkindness directed at myself. Unkindness to others, however, tends to erode my attraction to someone pretty quick.</p>
+
+<p><strong>Optimistic</strong> - I have extremely low anxiety or stress, which perhaps leads to too much optimism, so it’s probably good for my partner to balance this out in some way when it comes to predictions about the world or future. But ultimately I want a partner who <em>believes things can get better</em>, and will work with me to make things better, especially when it comes to ourselves and the relationship.</p>
+
+<p><strong>Open</strong> - I also have extremely low feelings of disgust or judgement. This doesn’t feel like it clashes at all with my strong sense of taste and morals; the important bit to me is that anything is able to be considered and talked about and explored. Communication can be hard, but the best relationships have been ones in which there was no sense that we ever needed to hide anything from each other.</p>
+
+<p><strong>Geek</strong> - I almost called this creative, almost said nerd, and those are important but this fits better. There’s a special place in my heart for people who aren’t just into fiction or art or analytical thinking, but are also into games and writing and <em>play.</em> A partner who doesn’t get excited for those things wouldn’t be able to joyfully connect with me about many of the things that make life amazing, to me.</p>
+
+<p>And my life <em>is</em> really quite amazing. My day-to-day mood is cheerful, my work is meaningful, my friendships feel rich and plentiful. I spend my days creating things I love, helping people, and experiencing beauty and joy. Play is intertwined through it all, as are kindness, optimism, and openness, and that makes it hard to imagine deeply loving someone who doesn’t share those traits, or something like them.</p>
+
+<p>When I think deeper about what makes them so attractive to me, more layers of potential beauty emerge…</p>
+
+<h2>Heroic Kindness</h2>
+
+<p>Kindness is <em>good</em>. It’s the thing that keeps you from assuming the worst of others without checking intentions first. It’s the virtue from which flow forgiveness, compassion, grace, altruism, and more. It’s the thing that allows you, socially, to build bridges, or repair them, rather than let them erode from accidents, misunderstandings, or bad incentives.</p>
+
+<p>It’s hard, sometimes, to be kind, particularly when we’re angry, or scared. But as a polaris to guide us, I can think of few better ones. It’s true that the world needs more intelligence and bravery, but kindness is a form of bravery, and intelligence or bravery without kindness can be terrible things.</p>
+
+<figure class="photo-medium"><img src="/images/crystal-seeds-of-love-1.jpg" alt="Comic page from Strong Female Protagonist. A chained villain asks the hero whether people really deserve all the help she gives them. She answers, “No. They deserve better.”" width="750" height="1116" loading="lazy"><figcaption>Strong Female Protagonist is really good, you guys. Go read it.</figcaption></figure>
+
+<p>I can forgive a lot on my own behalf, but seeing people be repeatedly unkind to others, or worse, wanting me to be unkind to others, can erode my desire for them very fast. I have suffered quite a lot (and caused suffering in a partner) by resisting their preferences because I believed they would be too unkind to someone, and when things ultimately didn’t work out, I could look back and see those moments as ones that we maybe should have taken as signs to re-evaluate the relationship.</p>
+
+<p>To be clear, this isn’t the same thing as being “selfless.” I never judge anyone for putting their own desires and preferences first, or having boundaries. I have very strong boundaries with my family, for example, because there’s a point after which I do not endorse sacrificing anything more for them than I already have. But there are kind ways to have boundaries, and unkind ones, and that makes a huge difference to me.</p>
+
+<p>One of my partners has said she keeps falling in love with “Batman.” The first time was the most literal kind, someone who regularly put his life in danger to help others. Others are more “Bruce Wayne” coded, working long hours to make lots of money that they donate to charities. It’s often been hard on her because it’s a lot of time and energy they spent on other people rather than her, a lot of canceled plans and lonely nights… but it’s also something she clearly finds attractive enough to make her fall for them in the first place.</p>
+
+<p>She counts me among them, and after she said it I realized that a big part of my love for women has been for women who are kind enough to love that trait in me. I do love that trait in women too, if they have it, but even if she doesn’t do heroics herself, I think it is heroic to be okay with your partner being heroic.</p>
+
+<p>I don’t think I’m that self-sacrificing, these days. I don’t have a dangerous job anymore, nor do I work long hours. But I do still work as a therapist, and I’ve been putting myself between bullies and their victims since 2nd grade. My natural inclinations are such that even without my work, I know that getting emergency calls late in the night or occasionally getting involved in complicated and messy situations to try and make them go better is just always going to be part of my life.</p>
+
+<figure class="photo-medium"><img src="/images/crystal-seeds-of-love-2.jpg" alt="Movie still of Mary Jane smiling and saying “Go get ’em, Tiger.”" width="740" height="410" loading="lazy"><figcaption>Find yourself a girl who’ll look at you like MJ at Peter when they hear sirens.</figcaption></figure>
+
+<p>This is not always a happy thing for me, and obviously it can be hard sometimes on the women I date. But that’s part of the point. It’s a sacrifice, and that’s why I consider it a form of heroism all on its own. I love women who have the same thing inside them, but I also love women who love it enough in others to willingly share the burden.</p>
+
+<h2>Agentic Optimism</h2>
+
+<p>This is different from passive optimism, not just the <a href="https://sashachapin.substack.com/p/how-i-attained-persistent-self-love">Deep Okayness</a> sense that everything will be alright, or even a lack of scarcity mindset, but <em>also</em> the feeling that when something goes wrong, we can make it better.</p>
+
+<p>I don’t think I started out life unusually MtG: Green, but at some point I remember becoming extremely chill about… well, most things. There were a lot of bad things in my life, but I accepted them as part of my life and still did my best to make it as good as possible given those constraints. There were a lot of bad things in the world, and back then I wasn’t quite ambitious enough to think I could fix them myself, but I still wanted to do something that “mattered” and could make the world a better place.</p>
+
+<p>My sense of agency has grown over time, and what this feeling has cashed out to in individuals I fall for is not just a lack of constant stress or nervousness or doomyness, which can be discouraging or limiting, but an internal locus of control and an eye toward a future that can be better than the present. This isn’t a constant need to always be improving, I like who I am. And part of why I like myself so much is that I do care about continuing to learn and grow.</p>
+
+<p>It doesn’t matter if it’s about something as small as an uncomfortable carpet or as big as a meteor coming to hit the earth. One of my partners calls it “Punch the sun” energy, and while I don’t have it nearly as much as she does, if the last panel of this comic fills you with a sense of “Fuck yes,” that’s the seed inside you calling out to me, a part of you I will see as beautiful and want to flourish and grow beside and raise children with.</p>
+
+<figure><img src="/images/crystal-seeds-of-love-3.jpg" alt="Comic page titled “Minus.” Scientists find a huge asteroid on a collision course with Earth and announce nothing can be done, people panic or pray, and in the last panel a small girl stands on a mountaintop holding a baseball bat, waiting for it." width="900" height="1200" loading="lazy"><figcaption>Ad Astra Per Aspera</figcaption></figure>
+
+<h2>Unflinching Openness</h2>
+
+<p>This may seem a weird one for people who know me just a bit. I’ve never done any drugs or been drunk, I tend to eat my favorite handful of things over and over, and I’m not much for tourism (I travel a lot, but always for people and events). But that doesn’t mean I’m not open to exploring things: new media, new activities, new foods. One of my exes used to mix alcoholic drinks and have me taste them, curious to see whether she could hide the alcohol (consensually) from my super-sensitive tongue, and find something I didn’t reflexively make a face to when I drink it (with some non-alcoholic drinks thrown in as a fun control).</p>
+
+<p>What I’m gesturing at is not just admiration and respect, but a deep bond I feel for people who can consider and talk about <em>anything</em>. I love women I can explore ideas freely with, jump from one concept to another, go down rabbit holes and around corners into strange nooks and crannies. I like being able to share whatever thoughts or feelings come to mind with my partner, and I like her being able to share them with me, so we can dance together in the liminal spaces between our experiences or models of the world.</p>
+
+<p>When nothing is too painful to consider or talk about, problems are easier to face and solve, no matter how sensitive or emotionally triggering. When nothing is too embarrassing to admit to, exploring strange ideas or personal kinks is fun and affirming. It allows for a completely open and honest relationship, which just feels amazing compared to ones where some things just feel like they can never be shared.</p>
+
+<p>And, of course, it makes it easier to make sure people are being honest with each other about when we’re making mistakes or not living up to our values. Every woman I’ve loved has been brave enough to call me on my shit; I can’t imagine falling for someone who can’t.</p>
+
+<figure class="photo-medium"><img src="/images/crystal-seeds-of-love-4.jpg" alt="Two movie stills: a man sprawled on a couch says “Do I think this is going well? Um, I think I’m doing a good job,” while a woman in an armchair gives him a long, skeptical look." width="1000" height="1081" loading="lazy"><figcaption>Get you a girl that looks at you like Lois does Clark when you’re being an idiot</figcaption></figure>
+
+<p>Internally this feels like a mix of enjoying considering ideas, knowing what I like and don’t like, and feeling secure in myself to try things and draw boundaries when I need to. I love the sense of kinship and natural ease when around others who are the same way, because I can just say or do what feels alive to me, trust them to say or do what feels alive to them, and if something isn’t okay we can talk about it and figure it out together.</p>
+
+<h2>Geeky Play</h2>
+
+<p>“Play” is my favorite thing to do with others. Play is joy, and learning, and life.</p>
+
+<p>Play can be cowriting fiction, living in a world made by the meeting of our minds. Play can be debating an idea, passionately but respectfully. Play can be building experiences together, for ourselves or others. And of course play can be games, a source of endless novelty, mental stimulation, and shared adventures to bond over.</p>
+
+<p>I feel at home with nerds, I admire nerdiness, but I don’t feel maximally a nerd. I feel at home with creatives, I admire creativity, but I’m not an all-around creative. The closest word I have is “geek.”</p>
+
+<p>Board game geek, comic and anime geek, sci-fi and fantasy geek, etc. It usually describes fans more than makers, but for me the two go together: the things I geek out about are the same things that make me want to create, an intersection of many kinds of art that have been the most influential and meaningful to my life, the things that bring me joy in my leisure time and feed my imagination to create my own things.</p>
+
+<p>I want someone who will join me in all that, and build things together that I can’t build on my own, or even with close friends. It’s fine of course not to share all hobbies and passions, but if none of the major ones overlap then I’d feel like I have to divide the “play” parts of my life away from someone I’m building a life with, and why would I want that?</p>
+
+<p>Many people seem fine with it, but I don’t see the appeal and never have. I want, ideally, to be so in love with someone that everything we do together is better than doing it alone. I want them to be able to join me in the things that generate passionate delight for me, and be able to generate passionate delight for them too.</p>
+
+<p>I’m happy with plenty of alone time, but to me there’s a unique, soul-deep bond that comes from mutually shared play, and I love women who feel the same. And perhaps most importantly, in my experience at least, it’s that sort of bond that can make everything else you do in life together, no matter how mundane, a joyful experience.</p>
+
+<figure class="photo-small"><img src="/images/crystal-seeds-of-love-5.jpg" alt="Two movie stills of a man in glasses saying “In another life… I would have really liked just doing laundry and taxes with you.”" width="399" height="501" loading="lazy"><figcaption>See also, <a href="https://www.starrygulf.com/p/penetrate-life-with-metaphysical-abandon">Narrative Meaning</a>. It’s good stuff.</figcaption></figure>
+
+<h2>To Love the Sculptor, and the Sculpture</h2>
+
+<p>As a final note, part of my own philosophy is that people are both the person they are on any given day, and the deeper, broader “patterns” that form everyone they could be. To paraphrase Duncan Sabien, we are both the Sculpture and the Sculptor who observes and shapes who we become, one decision at a time.</p>
+
+<p>There are traits I’ve had since I was a child that have not changed, but there are others that have, and who I am today is composed of a constant stream of changes, some aesthetic or minor, some meaningful and deep, that I have either chosen for myself or naturally grown into on a path toward becoming my ideal self, and I expect (and hope) that continues.</p>
+
+<p>So if you read this and saw yourself in it, even if you’re still growing into some of it, I’d love to hear from you. If you’re looking for a primary to have kids with, my <a href="https://docs.google.com/forms/d/e/1FAIpQLSeNUyxq9x5ZdU4gJwXGc0Sl-_4cYQs4gWq0EvdO8JlvUOiGBQ/viewform?usp=header">Date Me</a> form has more info about me. If you know someone this sounds like, feel free to pass it along. And if you’re generally looking for True Love yourself, I think <a href="https://www.starrygulf.com/">Ivy’s blog</a> is a great place to start.</p>
+            </div>
+        </article>
+    </main>
+
+    <!-- Search Overlay -->
+    <div id="search-overlay" onclick="if(event.target.id === 'search-overlay') toggleSearch()">
+      <div class="search-container">
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="Search chapters, episodes, and pages..."
+          oninput="performSearch(this.value)"
+          autocomplete="off"
+        />
+        <div id="search-results"></div>
+      </div>
+    </div>
+
+    <script src="/search.js"></script>
+</body>
+</html>
