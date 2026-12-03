@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 145: Good Faith - Pokemon: The Origin of Species</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --panel: #0f0f0f;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --accent: #047857;
+            --accent-2: #10b981;
+            --border: #1a1a1a;
+            --link: #34d399;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+            color: var(--text);
+            background: radial-gradient(1200px 800px at 80% -200px, rgba(18, 53, 36, 0.15), transparent 60%),
+                        radial-gradient(900px 600px at -200px 20%, rgba(16, 185, 129, 0.08), transparent 60%),
+                        var(--bg);
+            line-height: 1.65;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(8px);
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.45));
+            border-bottom: 1px solid var(--border);
+            z-index: 10;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: var(--text);
+        }
+
+        .brand a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand a:hover {
+            color: var(--accent);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            gap: 16px;
+        }
+
+        nav a {
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            text-decoration: none;
+        }
+
+        nav a[href*="pokemon"] {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 600;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-button {
+            padding: 8px;
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border: none;
+            background: transparent;
+        }
+
+        .icon-button:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        #search-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 20vh;
+        }
+
+        .search-container {
+            width: 90%;
+            max-width: 600px;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 18px;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        #search-results {
+            margin-top: 16px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .search-result-item {
+            display: block;
+            padding: 12px 16px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .search-result-item:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-meta {
+            font-size: 0.85em;
+            color: var(--muted);
+        }
+
+        article {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .chapter-title {
+            font-size: clamp(28px, 5vw, 44px);
+            line-height: 1.15;
+            margin: 0 0 32px 0;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 600;
+        }
+
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .chapter-nav a {
+            color: var(--link);
+            text-decoration: none;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+        }
+
+        .chapter-nav a:hover {
+            border-color: var(--accent);
+            text-decoration: none;
+        }
+
+        .chapter-content {
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .chapter-content h2 {
+            margin-top: 48px;
+            margin-bottom: 16px;
+            font-size: 1.8em;
+        }
+
+        .chapter-content h3 {
+            margin-top: 32px;
+            margin-bottom: 12px;
+            font-size: 1.4em;
+        }
+
+        .chapter-content p {
+            margin: 20px 0;
+        }
+
+        .chapter-content a {
+            color: var(--link);
+            text-decoration: underline;
+            text-decoration-color: rgba(52, 211, 153, 0.3);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 2px;
+        }
+
+        .chapter-content a:hover {
+            text-decoration-color: var(--link);
+        }
+
+        .chapter-content ul, .chapter-content ol {
+            margin: 20px 0;
+            padding-left: 28px;
+        }
+
+        .chapter-content li {
+            margin: 8px 0;
+        }
+
+        .chapter-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+
+        .chapter-content em {
+            font-style: italic;
+            color: var(--muted);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 24px;
+            color: var(--link);
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .chapter-nav {
+                flex-direction: column;
+            }
+        }
+
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
+    <link rel="canonical" href="https://daystareld.com/pokemon/145/">
+</head>
+<body>
+    <header>
+        <div class="container nav">
+            <div class="brand"><a href="/">Daystar Eld</a></div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+            <nav aria-label="Primary">
+                <ul>
+                    <li><a href="/pokemon/">Pokemon: TOoS</a></li>
+                    <li><a href="/rationally-writing/">Rationally Writing</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/stories/">Stories</a></li>
+                    <li><a href="https://www.patreon.com/c/daystareld" target="_blank" rel="noopener">Support</a></li>
+                </ul>
+            </nav>
+          <div class="nav-icons">
+            <button class="icon-button" onclick="toggleSearch()" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+            </button>
+            <a href="/feed.xml" class="icon-button" aria-label="RSS Feed" target="_blank">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1"></circle>
+              </svg>
+            </a>
+          </div>
+        </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <article>
+            <a href="/pokemon/" class="back-link">← Back to Pokemon</a>
+
+            <nav class="chapter-nav">
+                <a href="/pokemon/144/">← Previous</a>
+                <a href="/pokemon/">Table of Contents</a>
+                <span></span>
+            </nav>
+
+            <h1 class="chapter-title">Chapter 145: Good Faith</h1>
+
+            <div class="chapter-content">
+               <p><em>Hey everyone, welcome, welcome, welcome back!</em></p>
+<p><em>It’s been a pretty tough year, all things considered. Those of you who have been following my blog know my dad passed away a couple months ago, and I’m moving back to the US. I’d like to get back to the monthly publishing schedule, but I’ve had a couple false starts there, so let’s all see how December goes before getting our hopes up, shall we?</em></p>
+<p><em>I hope you’ve all been well, and thank you for your continued patience and support. I’ve appreciated all the messages during the hiatus a lot, but if anything, I can do with a bit more poking, so feel free to give me nudges now and then too. I’ll get back on this train sooner or later, and hopefully we’ll ride it into the station before AI can fully write the last chapters for me… or worse.</em></p>
+<p><em>Enjoy!</em></p>
+<hr />
+<p style="text-align: center;">Chapter 145: Good Faith</p>
+<p>Leaf watches as Looker reaches the last page of the summary, then flips back to the timeline at the start and immediately begins to read it again.</p>
+<p>She goes on quietly waiting, exerting just a little effort to keep her foot from tapping on the floor of his office. Her notebook is in front of her, and she lets her hand roam freely, tracing long, looping circles on the page as she reflects on the different natures of silence.</p>
+<p>The silence of a cop (or parent), giving space for defensiveness or paranoia to grow, inviting you to say something that might incriminate yourself. The silence of a journalist, letting you sit with what you just said, turn it over in your mind, notice the gaps and nervously clarify, or earnestly add more details. The silence of a therapist, inviting introspection, association, expansion.</p>
+<p>She’s feeling a bit of all of that right now, though she doesn’t think he’s trying for any of them; it’s all her own feelings swirling around, and she keeps herself from acting on any of it by reminding herself that whatever he decides, she’s not bound by decisions he makes. He’s not her boss, and if he decides her research isn’t good enough to act on, she can take action on her own.</p>
+<p>It sure would be nice to have Interpol backing her, though.</p>
+<p>Looker’s eyes have narrowed a little, and his lips are pressed together as he makes his way through the middle of the report. Three pages left. Two. One…</p>
+<p>He closes the folder, gaze rising to her. “It’s good.”</p>
+<p>“Thank you.” <em>Wait for it…</em></p>
+<p>“Too good.”</p>
+<p><em>There it is.</em></p>
+<p>Leaf simply watches as Looker lets the folder drop to the table, then folds his hands on top of it, watching her. <em>Here’s</em> the cop silence, but Leaf waits him out until he says, “The records we got you access to cover maybe a third of this. You and Mrs. Verres working together gets another third, maybe? Between her sources and the two of you knowing what to do with a paper trail, I’m not <em>surprised</em> there’s more. But I’m suspicious.”</p>
+<p>“Aren’t you always?”</p>
+<p>Looker’s eyes narrow. “I don’t think you have enough of a working relationship with me to take that tone, Miss Juniper.”</p>
+<p>Leaf can’t help but smile. She’s not sure if this is just another mask Looker is wearing to get her off balance or if he’s actually bothered, but after facing the ninja clan she’s found herself much less concerned about anyone who gets upset with her but would follow laws to do something about it. “I’m sorry, I don’t mean disrespect. Really. But I know you know how this works: I’m not going to reveal sources, and I’m not young or green enough to squirm just because you make whatever implications are supposed to get me to.”</p>
+<p>“I’ll say it outright, then. Someone told you where to look.” He taps the folder with one finger. “I know what looking through thousands of records for the ones that connect feels like, and how long it takes. This feels like someone came along and said <em>that one, and that one, and check who signed for this.</em>”</p>
+<p>“So I did too good a job?”</p>
+<p>“Even good jobs leave lots of meandering trails and dead ends. This has barely any, given the scope of the project.”</p>
+<p>“That’s what editing is for.”</p>
+<p>“Sure. So show me the drafts.”</p>
+<p>Leaf doesn’t answer. Her heart is beating a little faster, and she does her best to keep it from showing on her face.</p>
+<p>Looker nods anyway. “So you see my conundrum.”</p>
+<p>“Not really, actually.”</p>
+<p>“Then you’ve still got a lot to learn.” He picks up his coffee and takes a sip. “You’ve been spending your nights in Unova.”</p>
+<p>It takes her a moment to follow the turn. “I told you that. At the League.”</p>
+<p>“You did. ‘Other concerns,’ you said. For anyone else who asks, it’s to spend more time with your mother.” He shrugs a shoulder. “Which I’m sure is true enough. But it’s also convenient, for someone who doesn’t feel safe sleeping in Kanto. You turned down Tsunemori’s protection detail, and you said it wasn’t Rocket you were worried about. So it’s someone a detail wouldn’t stop, and someone you’d rather we didn’t know about. And then you walk in here with this.”</p>
+<p>Even knowing he’s good at putting things like this together isn’t enough to stop it from surprising her when that paranoia and deduction are both pointed at her. It really is too bad that the people she’s afraid of and the people who helped her are near enough to each other that, even if she says nothing, him figuring this out on his own doesn’t actually work to her favor. “Your conundrum?”</p>
+<p>He ignores this and goes on watching her over his folded hands, and Leaf reflexively goes through her mental shielding techniques. Not because she expects Looker to do what Giovanni did on Mount Moon but because it’s good to keep in the habit of it, and besides, better safe than sorry. “You haven’t had any known associates in the criminal world, but then there’s that computer that disappeared in Celadon that never resurfaced. I guess I can’t rule out that wherever it went is connected to all this, even if I can’t see how yet.”</p>
+<p>“If you keep pulling on this,” she says, picking each word with care, “I’m going to have to think hard about collaborating with Interpol going forward. I came to you because I thought you should know about it. If everything I hand you gets treated as a thread leading back to people who trusted me, then next time I might just… not.”</p>
+<p>She expects him to call this even more suspicious, whether he thinks it is or not. Instead he nods, and unclasps his hands to take a sip of coffee.</p>
+<p>“That’s a real cost. I <em>am</em> glad you brought this to me, and would like you to continue doing so in the future.” Another sip. “I still have to do my job.”</p>
+<p>“Which is what, here? I’m handing you a suspect.”</p>
+<p>“Conveniently so, yes.”</p>
+<p>Leaf suppresses an eyeroll. “That’s the conundrum? Leader Giovanni, too convenient a suspect? I don’t see it. It’s not like he’ll retaliate against Interpol, or stall or complicate other investigations. I mean, not that I know of at least, if there’s some secret one going on you shouldn’t be expecting me to figure out the issue here.”</p>
+<p>He studies her for a moment, and she gets the distinct sense that he’s deciding how much of the answer she’s allowed to have.</p>
+<p>“Say there are two dirty Leaders. Or three, we’ve never assumed it’s only one. One of them sees which way the wind is blowing, figures somebody’s going down for this sooner or later, and decides to pick who. So they find a reporter. Smart, well connected, good reputation, has the ear of the Champion and the Professor and me. They don’t even need to lie to her. They just hand her true things about the other guy, one at a time, and let her do the work.” He sets his cup down. “Giovanni takes the fall. Everyone relaxes, because we got our man. And whoever fed you all this is cleaner than they’ve ever been.”</p>
+<p>She’s gotten used to bracing against Looker’s paranoia, and it’s far from a stupid theory. In fact, given Koga’s involvement with the ninja clan and the thread between Sabrina and Giovanni regarding the research lab that made Mazda, his theory is almost suspiciously prescient.</p>
+<p>But there’s been no indication that Koga or Sabrina were involved in any of this. If she didn’t know where the information came from she might have wondered the same thing he is… with one additional problem.</p>
+<p><em>“</em>…<em>Giovanni,”</em> she says, voice flat. “The strongest Leader in the region, the richest, the most prestigious, the most well connected. <em>He’s</em> the fallguy? Doesn’t that seem unlikely?”</p>
+<p>Looker is nodding along, and she guesses what he’s about to say a moment before he says it: “Exactly what they’d want you to think.”</p>
+<p>Leaf opens her mouth, then closes it and shakes her head. “Well, I can’t exactly blame you for thinking this way, and if it wasn’t for what I know I’d even be intrigued enough to seriously consider it myself, just because I respect your experience and investigative senses that much. But since I do happen to know where the info came from, all I can say is good luck with that. You have the information now, you can do what you want with it. I’d be happy to help further, but not if it means putting my sources at risk.”</p>
+<p>“Understandable. But I can’t put my full focus on following this thread when it might be bait.”</p>
+<p>“Okay, so you’ll pursue it, but slowly and cautiously.” Leaf shrugs. “That’s better than nothing, I suppose. I think you’re making a mistake, but not enough of one to break confidentiality. And no, I still wouldn’t if it was a bigger mistake. I’d just take more direct action myself.”</p>
+<p>“Such as?”</p>
+<p>“Confronting him myself.”</p>
+<p>Looker purses his lips. “You’ve done heroic and dangerous things before, but none I’d call stupid. Also you’d be interfering in an investigation.”</p>
+<p>Leaf snorts. “An investigation I started? Look, Looker,” <em>teehee</em> “I’m not handing you this file as a way of absolving myself of responsibility. I’m only here because I figured it was past the point where <em>not</em> coming to you was defensible, but that was predicated on the idea that you could do a better job uncovering the truth than me.”</p>
+<p>“And you’re saying I can’t with a mere portion of the resources at my disposal, the full range of which you’re unaware of.”</p>
+<p>She throws her hands up. “So show me. Things worked out for the dig, didn’t they? Loop me in. Or don’t, and take your chances.”</p>
+<p>“I can get a gag order.”</p>
+<p>Leaf just smiles. “You think he won’t find out about that? Put two and two together, start looking around for why?”</p>
+<p>“Fine, it was a bluff.” He lets a breath out, then shakes his head. “You’re in. But only because I know you’ll treat any info you get from the investigation with that same sense of journalistic integrity.”</p>
+<p>He says the words wryly, but without any tone of disparagement that she can hear. She nods and reaches her hand out for him to, bemusedly, shake.</p>
+<hr />
+<p>For the last few days the only voice Blue has heard is his own.</p>
+<p>Sometime in the first week after passing through the gates to Victory Road, he started narrating his decisions out loud to whichever pokemon was beside him. <em>Fresh scree, we’re going around, Maturin. Zephyr, I want to see what the view from up there is like, check for pokemon first. Okay gang, let’s camp here.</em></p>
+<p>He’s traveled alone before, but always direct rides from one place to another, no real decisions or adventuring to be done in between. He doesn’t think he’s lonely, not exactly. It’s just easier to think out loud, easier to imagine Glen or Elaine or Red beside him, questioning his choices or offering their own comments.</p>
+<p>It’s not like he’s talking out loud all the time. It would be a waste of breath, for one thing, and the mountain is demanding enough of that from him that he doesn’t have much to spare. But he talks through his strategy against the Elites too, hearing his friends’ voices and ideas bouncing things back to him. He knows he’s not going crazy, it’s the same thing he did before his battle with Giovanni, just out loud instead of through text. If his pokemon start talking back to him, <em>then</em> he’ll worry.</p>
+<p>Still, he’s glad he’ll soon have company, even if the reason is stressful. Red’s voice comes out of a speaker on a necklace these days, which a part of Blue just keeps finding kind of creepy and sad, but at this point he’ll take it.</p>
+<p>The reason arrived two days ago at Waypoint Five, where Blue read Red’s message with one bar of signal and the wind trying to pull the phone out of his hand. It was short, and careful about names: <em>They want somewhere isolated and unpredictable. You’re already walking through the best example of both that I can think of. I’ll meet you at your next waypoint?</em></p>
+<p>Blue’s first reaction was that he can’t put his challenge on hold to go sit in a cave for a week. Then he read the second sentence again. No two challengers cross Victory Road the same way, and the unpredictability of the weather and pokemon here make it hard to know where he’ll be sleeping two nights from now. If Red flies in and they keep going together until the Dreamer comes to find them, that should work.</p>
+<p>It’s nice that for once, the meeting place is somewhere he was going anyway.</p>
+<p>Waypoint Six is the one every challenger forum Blue read before setting out calls the Bowl, and he reaches it a little after noon. It’s a cirque cut into the eastern face of the range, three walls of grey granite around a tarn so clear he can count the stones on its bottom from the shore. Old snow lies in a crust along the north wall, where the sun never reaches, and meltwater trickles down the rock in dozens of thin threads.</p>
+<p>An emergency hut squats at the edge of the bowl, built from the same grey stone as everything else up here. A radio mast is bolted to one side, and the supply locker inside has a League seal on it. Breaking the seal is allowed, and isn’t recorded, though you are <em>meant</em> to record it so that people know to come back and restock the place if it gets too low on supplies.</p>
+<p>None of this is required. The trek through the plateau, the avoidance of external help, the solitude. The only criterion for fighting the Elite Four is getting eight gym badges, and the only criterion for becoming Champion is beating the Champion.</p>
+<p>But no Champion in nearly a hundred years has skipped Victory Road. It’s too much a part of the mythos, the narrative arc of what it means to test all the “artificial” skills of the badge-centered trainer battles against the most dangerous and punishing wilderness the Indigo region has to offer.</p>
+<p>The mast means consistent signal, and his phone buzzes in the bandolier strap across his chest for almost a minute as the backlog comes in: two messages from Daisy, one from Gramps asking him to check in when he can, a League advisory about high winds on the western passes, a few dozen wellwishes from friends, and one from Leaf that just says <em>Make sure Red drinks water. Flying straight up that high can cause altitude sickness, and he might not think of it. Good luck &lt;3</em></p>
+<p>He smiles and tucks the phone away before looking around. Along the rim, challengers have been stacking stones for longer than anyone’s kept records. Some of the cairns are knee-high and furred with orange lichen, old enough that they were probably already there when Gramps walked past. Others are three or four stones balanced on a boulder, with chalk initials on the top one that the next rain will wash off. Blue adds one of his own to the nearest cairn, thinking of what he could write… then he remembers the feeling at the top of Cinnabar, just before he faced Blaine, and decides against anything. It feels cleaner.</p>
+<p>He sends Red a one-word message, <em>Here</em>, then sits down on the hut’s doorstep to watch the eastern sky. His body appreciates the rest, and the warmth that comes when Soul settles down beside him with a sigh. He takes a glove off and strokes his hand through his arcanine’s fur until he can spot a fleck of orange against the snowfields on the far ridge.</p>
+<p>Charizard grows in size and shape until Blue can hear the thumps of his wings twice each, once as they hit his ears from the front and again after they echo off the walls behind him.</p>
+<p>Charizard’s descending spiral is slow and graceful, but he still lands hard enough to send pebbles skittering into the tarn, sending ripples across the placid mirror of its surface. Red slides off his back and strokes his pokemon’s shoulder as it drinks from the icy water, then starts heading toward Blue, swapping one pair of gloves out for the ones that let him type for his necklace. By the time he reaches the hut he’s breathing like he ran the whole way, and he sits down hard on the step beside Blue. Pikachu is zipped into the front of his jacket with only his head showing, ears pinned flat against the wind.</p>
+<p>Blue already has a bottle of Glen’s energy drink out. He hands it over, then turns his phone around so Red can read Leaf’s message.</p>
+<p>Red reads it, makes a face, and takes a big swallow, then takes his own water bottle out to sip from it.</p>
+<p>He looks thinner than he did in Saffron.</p>
+<p>“Headache?” Blue asks.</p>
+<p>Red holds up a hand and tips it back and forth, then drinks again.</p>
+<p>“It’ll get worse before it gets better. Keep drinking. If it gets bad, or you start throwing up, you head down and we wait for another meeting.”</p>
+<p>Red’s fingers ripple through the air, and the necklace says, “Yes, Mom.” It’s pitched slightly lower than in Saffron; Red must have been fiddling with it again. It still sounds more cheerful than he looks. The gloves are thin, and Blue sees him rub his hands together to keep them warm. Blue unhooks the heat lamp from the side of his bag and turns it on, then sets it between them so Red can hold his hands over it.</p>
+<p>Twelve days on Victory Road, counting the one he lost to Saffron, and he’s gotten used to the way the mountains sound when he isn’t talking. Wind, mostly, and sometimes water moving somewhere under the rocks. The sounds of pokemon, roaring or screeching or causing a ruckus. The clatter of a slide out of sight, every so often, and once the long, deep grinding of an onix moving through the deep rock below his camp, which he felt through his sleeping mat. He didn’t sleep much after that, mind replaying scenes from the diglett caves over and over.</p>
+<p>Even just the sounds of Red being beside him, breathing and occasionally shifting, makes all of his attention shift and focus differently. He’d occasionally see someone else on the plateau, even had a few battles, but they were few and far between.</p>
+<p>He’s never turned down a challenge yet, though a lot of the trainers who spotted him had clearly been hoping to run into him, some with teams that seemed prepared for the strongest pokemon he’s shown in his matches. The last one had almost sent him back to a Pokemon center, but he kept going with his remaining pokemon and lots of potions until he reached one of the few that’s set along the way.</p>
+<p>The waypoints, ranger stations, and pokemon centers stay put, but the routes between them keep changing. Rockslides close gullies, onix collapse old tunnels and open new ones, snowbridges come and go, and any handmade maps that challengers share online are quickly more suggestive than guiding.</p>
+<p>On the sixth day he found a trainer at the bottom of a scree slope. The young man had multiple deep cuts and piercings through his body, maybe killed by crobat or sneasel. A dead poliwrath was nearby, and whatever happened, it happened fast; not many signs of combat. Blue was extra cautious as he laid his emergency blanket over the body, then popped a flare and waited for the Rangers from the nearest outpost to come. He doesn’t regret it, but he’s thought about the lost hours more than he’d like.</p>
+<p>Balancing what to have on his belt has been tough since the group’s talk with Sabrina. He normally kept Zephyr, Machamp, Maturin, and Soul on it, and would swap the other balls around while keeping Tops in his bag. Lately he’s kept Sunny and Incineroar on the last two spots. Three fire types in the mountains would be a waste most of the time, especially given both houndoom and incineroar are also Dark… but that makes them important to have on him in case the Dreamer turns hostile.</p>
+<p>“Where’s your shadow?” he asks Red.</p>
+<p>Red’s fingers move. “Jensen and the others are at the ranger post on the east edge of the range. He’s gonna stay there until my next check in, or I tell him I’m back at the base or whatever.”</p>
+<p>Given their fliers, that would put them about five minutes away if Red hits his panic button in a situation he can’t just teleport away from. Five minutes is a long time, and every kilometer they walk west adds to it. Blue supposes that’s the point. The hybrid wanted isolation, and that means isolation from help too.</p>
+<p>“And he’s okay with that?”</p>
+<p>“No,” the necklace says. “But he agreed.”</p>
+<p>Blue decides not to ask how that conversation went.</p>
+<p>“Okay,” he says. “Before we go. Rules.”</p>
+<p>Red raises his eyebrows.</p>
+<p>“If they contact you, put your fist up so I know. Once you’re sure you’re okay, open it.” Blue holds up his own hand, closes it, opens it. “And if you’re not okay, and you can’t say so—”</p>
+<p>Red is already typing. “If I ever say Pikachu is hungry, I’m not okay.” Pikachu looks up at Red’s chin, interested at the sound of his name.</p>
+<p>“He’s always hungry.” Blue gets it a moment later. “Which means it’ll make sense to say, since they’ll be able to tell that too. But they’re going to be in your head, they’ll know the second you think about it.”</p>
+<p>“I’ll put it behind a partition. They’d have to go looking for it, and I’d feel them looking.” A pause. “Probably.”</p>
+<p>Blue looks at him. He’s still not sure what a partition is like from the inside, how it makes sense to have a thing you can’t remember that’s still affecting what you think of and do. And he’ll never really know. He’s thought a lot since Saffron about how much of what people know about psychics comes down to the psychics’ collective word.</p>
+<p>“Second rule, if there’s a wild pokemon encounter, don’t interfere. I want to be able to honestly tell people that I made it through on my own.”</p>
+<p>Red raises his brow. “And if you’re about to die?” The necklace captures an impressive amount of skepticism.</p>
+<p>“If you’re <em>sure</em> I’m going to die, then yes, please,” Blue says, voice dry. <em>Especially since, if the hybrid wants to kill me, making other pokemon do it is the main way it probably will.</em> “Though I think you can trust me to tell, and ask you to jump in. Obviously, do whatever <em>you</em> need to stay safe too.”</p>
+<p>Red shrugs and nods.</p>
+<p>“Okay,” Blue says, because there isn’t a better option, and stands. “Finish that bottle. We’re burning daylight.”</p>
+<p>Red keeps Charizard out as they travel. Blue is a little unhappy with how much it’ll scare off potential threats he might face if alone, but if the Dreamer is looking for them, this is probably the best way for it to happen quickly.</p>
+<hr />
+<p>They leave the Bowl over its western saddle, a slope of loose scree that shifts underfoot with every step. Blue goes first, testing each foothold before he trusts his weight to it. Halfway up, a patch of sharp grey stones slides out from under his boot, and he hears himself say, “Fresh scree, we’re going left,” before he can help it. Luckily Red just assumes he’s talking to him and follows to the left.</p>
+<p>Red’s slower than him, obviously, Blue’s had almost two weeks to get his legs and lungs used to this, and Red’s still adapting to the thinner air. Past the saddle, the plateau opens into a long slope above a valley, tilted toward the sun. Pines grow here and there in the lee of boulders, none of them taller than Blue, their trunks bent and twisted by the wind. Between them is coarse grass, cushions of moss, and lichen in every color from rust to bone. Far below, the sunlight turns a river into a ribbon of light.</p>
+<p>Blue whistles Zephyr up, two rising notes, and the pidgeot climbs until he’s a dark speck circling above the ridge. He swaps Soul for Sunny and has him range ahead over the rocks. Blue follows his footsteps as deliberately as possible, avoiding any scree that looks too fresh; those with lichen won’t move as easily. Polished rock means water. Rock that’s freshly broken somewhere nothing should be breaking it means something heavy lives nearby.</p>
+<p>They’re a half hour out from the Bowl when Red touches his arm, and Blue stops.</p>
+<p>“Six minds on the slope past that bend,” the necklace says. “Their bodies are big, hard. Graveler, I think. Maybe a golem or two.”</p>
+<p>Blue squints along the hillside. Boulders and pines, more boulders. Then one of the boulders shifts its weight and settles, and he sees the others, half buried in the scree above the bend, the fresh pale scars on the rock around them.</p>
+<p>He’d have seen them. Another hundred meters and Sunny would have smelled them, or Blue would have noticed those scars, and they’d have gone around exactly the way they’re about to go around now.</p>
+<p>“I’d have seen them,” he says.</p>
+<p>“Okay,” the necklace says. Red’s expression doesn’t show any skepticism, but Blue is irritated anyway. Red seems to pick up on it and types, “Sorry, is that the sort of thing I also shouldn’t do?”</p>
+<p>“Yes.”</p>
+<p>“I should tell you about people though, right?”</p>
+<p>If another challenger spots Blue Oak walking Victory Road with Red, it’ll be on every trainer feed by tonight, Red’s name next to his and a dozen theories about why… not to mention accusations about Blue having help making it through. It would also scare off the Dreamer if there are other people around.</p>
+<p>“People, yeah,” he says. “Tell me about people.”</p>
+<p>“Okay.”</p>
+<p>Blue keeps walking, and only adjusts his path when, yep, there are the signs he would have seen. Probably. Sunny goes tense a few meters later, and Blue feels satisfied enough to start walking a new path to avoid the wilds. The irritation is slow to fade, and he turns his thoughts toward it.</p>
+<p>Victory Road is supposed to test whether you can handle the wilderness yourself, but that’s not really what’s bothering Blue, he knows how unlikely it is for others to find out and, if needed, can prove that this is a temporary thing.</p>
+<p>So the real issue, probably, is maybe a bit less reasonable. He’s proud of how well he’s learned to read this mountain, and he doesn’t want it handed to him… or to be shown how trivial all this would be for a psychic.</p>
+<p>If Blue understands the way the powers work right, Red could even download what he needs to know about getting through the terrain by sharing the brain of a pokemon with the mountain as its natural habitat. With some differences, probably, it’s not like Charizard is moving over the terrain the way they are, but still much faster than Blue had learned it…</p>
+<p>Blue shakes himself slightly. He thought he’d gotten over his jealousy of psychics. Getting so much use out of being Dark to face down psychics and ghosts helped a lot, as did the Miracle Eye invention letting him teleport when he needs to, but there are still so many little ways he can’t help but notice that his journey would be even easier if he’d been born with those powers instead of the ones he has…</p>
+<p>But then, he reminds himself, he wouldn’t be Blue Oak. He’d be someone else, and he has enough advantages that others feel jealous of to waste mental energy wallowing about it.</p>
+<p>Another thirty minutes later, Red’s hand comes up again. “Two people down by the water. Two pokemon with them, having a battle.”</p>
+<p>The stream is the obvious way west, the line Blue would have taken: easy footing, fresh water, a gentle grade all the way to the next ridge. Instead they go high, across a band of broken cliffs above the valley. Slower but more isolated.</p>
+<p>Blue lets Machamp out at the foot of the first ledge. His pokemon rolls both sets of shoulders, cracks its neck, and looks Charizard over like it’s measuring its neck for a chokehold. Blue gives it a command to climb, then locks his hands around Machamp’s lower forearms, boots braced against his thigh. A brief weightlessness as Machamp’s hands haul them up and over, then he steps off. It’s quicker and gives him more freedom than being carried in his lower arms.</p>
+<p>He’s about to ask if Red wants Machamp to come down for him, but his friend is already mounting his charizard and strapping himself in. His starter has gotten large enough to be able to just rear up and climb the cliff in a few seconds, and afterward Red unstraps himself and slides back down. He probably didn’t even need to teach him that, just did it all with mental commands.</p>
+<p>Somewhere on the cliffs above, a pair of skarmory are nesting. Their screeches carry down the rock like metal dragged across metal, and Blue calls Zephyr closer as they start walking again. “Do you miss training pokemon the old fashioned way?”</p>
+<p>Red is silent for a minute, and Blue doesn’t look back to see if he’s typing a long message or thinking. Eventually his voice comes, slow and thoughtful, and Blue is reminded again that whatever tone he’s hearing has been deliberately chosen, maybe even on a sentence-by-sentence level. “It’s hard to say. Sometimes? Not really? It’s much more convenient this way. And I feel closer to my pokemon than I did before. I still do need to do a lot of training. But once in a while, I do feel some nostalgia for when it was harder. Or maybe there’s just other things I’m nostalgic for that are connected to that, in my memories.”</p>
+<p>Blue nods, and they travel in mostly silence for about an hour. Blue thinks, on occasion, of things he wants to say, but strangely enough now that he <em>has</em> company that can talk back, his thoughts have turned more contemplative.</p>
+<p>Red’s silence may be the main reason why he doesn’t. When they first set out from Pallet, it felt like Red talked the whole way to Viridian. Things he’d read, things he wanted to test, questions about every pokemon that crossed the road. Blue used to tune him out for whole stretches, happy to let Leaf carry the conversation. Now Red’s thoughts come out on a delay, typed and then spoken, and only on flat ground, and only when his hands are free. Blue wonders if it’s the inconvenience, self-consciousness, or if he’s just lost in his own thoughts and worries.</p>
+<p>After a couple hours, Blue starts to worry there’s something worse at play. Did their disagreements damage their friendship already? Are there things Red’s afraid to say to him, worried about starting an argument?</p>
+<p>Blue wonders if <em>he’s</em> worried about that, and frowns.</p>
+<p>The next time they’re walking along a long, flat stretch where the slope eases, Blue finally decides to break the silence. “What’d Sabrina want? After.”</p>
+<p>The silence continues long enough that Blue turns to look at Red, then turns forward again when he sees he’s typing in air. “She wanted to know if I was angry with her,” the necklace finally says.</p>
+<p>“Are you?”</p>
+<p>“Not really.”</p>
+<p>Blue waits. Red doesn’t add anything. The pause was too long for that to be the whole answer, and Blue’s pretty sure Red knows he noticed. But the path ahead drops into a gully of loose rock and old snow, and Red’s going to need his hands, so Blue lets it go for now. <em>Fuck it, I tried.</em></p>
+<p>For some reason, Blue thinks of how Red kept what he did under the Casino from him for months. He tries not to think about that on the way down, reminding himself that none of this will work if they don’t trust each other.</p>
+<p>By the time the light starts going gold, Red is breathing hard, hands rubbing his temples every few minutes. They stop early in a hollow below the next ridge, a dip between boulders the size of houses with a small stream of meltwater running through the bottom. It’s out of the wind without quite being out of sight to those who might pass by, and Blue walks a wide perimeter setting proximity sensors around it before joining Red in the impromptu shelter.</p>
+<p>Blue lets Soul out to join Sunny, and the hollow soon feels comfortably warmer. Zephyr settles on top of a short, wind bent tree to roost. Machamp gets fed and goes back in its ball, and Maturin gets a long drink from the small stream before following. Red unclips Charizard’s ball, then looks at Blue.</p>
+<p>“Tail saves us from making a fire,” Blue says as he fills his water bottle from the stream.</p>
+<p>Red nods and puts it back, and a moment later Charizard is moving its tail so it rests a couple feet in front of where they sit.</p>
+<p>The warmth is blissful against his face, and Blue pulls off his gloves as Red summons a container box and pulls his dinner out, a sealed tray of curry rice from some place in Saffron, still steaming when he peels back the lid. Blue unwraps a ration bar and a strip of dried meat. Red looks at the bar, then holds the tray in his direction.</p>
+<p>“Nope,” Blue says.</p>
+<p>Red frowns and types. “This counts as help?”</p>
+<p>“It’s food I didn’t carry up here.” He tears off a piece of the dried meat. “Twelve days. I’m not breaking it for curry.”</p>
+<p>Red looks at him for a long moment, types something, deletes it, and starts eating.</p>
+<p>“Just say it.” The words come out harsher, more exasperated than Blue intended. He forces a smile that probably comes out wry, but feels genuine.</p>
+<p>Red glances at him, then sets his fork and food down to type as he chews. Pikachu climbs out of Red’s jacket, sniffs at the curry, then comes to sit in front of Blue with his ears straight up and his eyes fixed on the ration bar. Blue snorts and breaks off a small piece for him.</p>
+<p>“I’m guessing your container balls are packed with survival stuff,” the necklace finally says. “And I see why full, sealed meals could be considered a waste of space. But not <em>that</em> much, right? A container full of cooked rice, beans, meat, and veggies isn’t going to take that much more space than one full of ration bars. I’m probably being disrespectful to the spirit of all this, but it feels a little…”</p>
+<p>Blue rolls his eyes. The fact that Red pressed enter or send or whatever after trailing off instead of just waiting to find the right words tells Blue he maybe does have the right word in mind but doesn’t want to say it. “A little what, like LARPing?”</p>
+<p>“I was going to say ‘spiritual,’ but I’m not sure if that’s more offensive?”</p>
+<p>Blue snorts and shakes his head. “Depends who you ask, I guess. I don’t think so, though. Spiritual isn’t quite it, but it’s closer.”</p>
+<p>He almost says more, but Red’s hands are moving, and he’s just relieved to have his friend finally “talking” again. “Huh. Is it more like a connection thing, to the past trainers? The whole system of striving to become Champion? I remember you used to talk about that sometimes.”</p>
+<p>Blue can barely remember those conversations, and is surprised Red does at all. “Something like that. It’s hard to describe how it’s felt. You’re disconnected from everything else but the surroundings, your pokemon, potential threats, for day after day. It’s not always hard, but it’s never really easy or comfortable. And it still gives you time to think.”</p>
+<p>Red was spooning some food into his mouth as Blue talked, and stops to type a quick, “Sounds meditative.”</p>
+<p>Blue shrugs. “Kind of, yeah. Puts you in the same state of mind, at least, where you’re kind of forced to pay attention to your thoughts, what you’re feeling. Some people really do stop here, you know? They get all their badges and they start the climb, and something in them just seems to say ‘wait, what am I even doing here? What am I going through all this for?’”</p>
+<p>Red is slowly nodding as he chews, staring into the fire. Eventually he sets his food down again to type, “I’m guessing you never had those thoughts.”</p>
+<p>“No.”</p>
+<p>“I used to, sometimes, after I joined Interpol.” His fingers keep moving, slowly. “It was hard to get excited imagining what might be on the other side of everything.”</p>
+<p>Blue’s not quite sure what to say to that, given how much worse things have gotten for Red since then. “Is it still?”</p>
+<p>“I don’t know.”</p>
+<p>Blue stares at his friend, torn between wanting to put an arm around his shoulder and slap him upside the head. “Well, snap out of it,” he says instead. “Things will be great after we get through all this. We’ll figure this thing out with the hybrid, you and Leaf will help wipe out Rocket, I’ll lead Indigo in taking down the Stormbringers, then the Beasts, and things are going to be great. You’re going to get your voice back, and your own lab…”</p>
+<p>Red’s expression doesn’t change, and Blue feels a surge of fear at the idea that Red might not believe in any of that stuff anymore, not feel like it’s real enough to be motivated by it. There’s pity in him, and anger. Yes, Red’s been through a lot, but he doesn’t get to just crap out, not <em>now</em>…</p>
+<p>He opens his mouth to ask if Red is still seeing his therapist, and instead says, “That thing I said at Sabrina’s. About getting why people would be scared of you.”</p>
+<p>Red blinks, and turns to him.</p>
+<p>Blue looks away, biting into his bar. He’s just as surprised by the topic change, but… “I didn’t mean I’m scared of you.”</p>
+<p>There’s a long pause before Red starts typing. “I know.”</p>
+<p>“I just meant…”</p>
+<p>“That you’d understand if other people were,” the necklace says. The voice is as even as always. Red’s face isn’t. “You weren’t wrong. I understand it too. If I didn’t know me, I’d be scared of me.”</p>
+<p>Blue just watches him. Red shrugs a shoulder, and types for a while, stops, types again. “That’s part of why I want this to work. If people can find a way to live with someone like Mazda, someone they can’t check up on and maybe can’t stop, then maybe they can find a way to live with me too. And whoever comes after me. If they can’t...”</p>
+<p>Again, that deliberate trailing off.</p>
+<p>Blue finishes his ration bar, forcing the rest of it down despite the tightness in his stomach. He knew this was personal for Red, somewhere in the back of his head; he just hasn’t let himself look at it straight on, because it doesn’t change what he thinks has to happen. But it’s harder to pretend he doesn’t see it anymore.</p>
+<p>After a while, Red types, “What’s the first thing you’ll do? When you’re Champion.”</p>
+<p>“Sleep for two days,” Blue says, so relieved by the topic change that he has a moment to call himself a coward. But Red’s mouth twitches in a slight smile, and he goes on. “Then sit down with Lance and whoever’s running the Stormbringer response and find out how much of what I think they’ve been doing wrong is actually wrong, and how much is stuff I just don’t know about yet.” He shrugs. “Then start building real teams. People who train for the birds together, and nothing else.”</p>
+<p>“And Mazda?”</p>
+<p>It still bothers Blue that Red uses that name, but he’s not going to say anything about it. He’s not an idiot, he knows why it bothers him. He picks up a pebble and rolls it between his palms. “Depends how the talk goes.”</p>
+<p>Red nods, and doesn’t type anything else for a long time. He’s looking into the fire again with an expression Blue can’t read.</p>
+<p>They bring out their bedrolls with Sunny stretched along Blue’s back and Charizard’s fire on the other side. Zephyr perches nearby, and Rive’s bulky form turns the twin rocks into a small cave. Red lies with Pikachu on his stomach, staring up at a sky so clear and full of stars it’s nearly as bright as morning.</p>
+<p>After a while the necklace speaks again, very quietly; Red must have turned the volume down. “I’m glad you’re not afraid of me. I know I haven’t always been the best friend, but—”</p>
+<p>“Aw, shut up, Red. We’ve been over all this already, right? It’s fine. We’re good.”</p>
+<p>Blue can see, out of the corner of his eye, the way Red’s face twitches. For a moment he’s worried his friend is going to cry, but then he takes a breath and his expression smoothes out, and he just looks exhausted.</p>
+<p>“We don’t really do watches here,” Blue says. “Obviously. But I’m not sleepy yet, so you should get some rest.”</p>
+<p>“Alright. Thanks.” Red types one more thing, then starts taking his gloves off as his necklace says, “Goodnight.”</p>
+<p>“Night buddy.”</p>
+<p>Red falls asleep fast, worn out, while Blue stays wide awake, staring up at the stars and trying to relax his whirling thoughts. He closes his eyes and takes a few deep breaths.</p>
+<p><em>Premortem.</em> It’s a technique that will always be associated with Aiko for him, and the motivation to do it properly that comes with that is bitter, but welcome.</p>
+<p><em>Things have gone catastrophically wrong. How surprised am I? What’s the most likely reason why?</em></p>
+<p>He’s already gone over it a hundred times in his mind since the meeting with Sabrina, and the most obvious reason things go wrong is the hybrid turns out to be evil, which would not be particularly surprising to him. He’s already set up a failsafe that, if he dies, tells the world that he was planning to meet with the hybrid, and if Red is dead or doesn’t remember the meeting, that the hybrid did it. He made a second one where if Red is also dead it was still <em>probably</em> the hybrid but maybe not, and calls for investigations into what killed them… though if it just ends up looking like they got killed by a horde of wild pokemon, he knows there’s not much an investigation would do.</p>
+<p>But given he’d prefer to survive, he focuses on the next layer of what he should do to prevent it, and top of the list is not allowing any pokemon that might be able to use Miracle Eye to be in sight of him, hoping of course that the hybrid can’t do it. This means he can’t have Tops out to teleport himself away if things go wrong, unfortunately.</p>
+<p>He also has to be careful with what pokemon he allows near him. If it’s been in Red’s head it probably knows how to do <em>sakki,</em> which means only allowing Dark pokemon within striking distance….</p>
+<p>Of course, none of that applies while he sleeps. He doesn’t have to worry about Charizard bathing them in fire when the hybrid can probably just puppet Red to kill Blue while he sleeps if that’s its goal.</p>
+<p>Blue glances at his friend’s sleeping face, looking young and tired in the flicker of his charizard’s tail, and feels sick for even thinking about what he might do to prevent that. <em>No.</em> Down that road was madness, and he turned away from it, deciding to put some trust in Red and continuing to plan instead for outcomes that he could live with.</p>
+<hr />
+<p>The sunrise makes the landscape soft and golden. Frost furs everything that was out in the open overnight, and the meltwater has a skin of ice that cracks when Blue dips the pot in. Red’s headache is better. He eats a ration bar of his own instead of another meal, which Blue decides not to comment on, and they start up toward the pass Blue picked out from the Bowl.</p>
+<p>Color swiftly fades from the sky, leaving their surroundings grey and sharp again. It often feels like the wind here never stops, but sometimes it grows stronger, strong enough to flatten what little grass there is in long silver waves and pull tears from the corners of Blue’s eyes until he pulls his goggles down. To the west the range falls away ridge after ridge, each one bluer and fainter than the last, and beyond them the white bulk of Mt. Silver sits on the horizon with long plumes of cloud streaming off it. Valleys of clouds are to the south, the tops of lower hills poking up through it like islands. In the distance, past the next three ridges, is the Elite Plateau, and Blue can feel it ahead like something with its own gravity, pulling at him, step by step, <em>faster, faster,</em> on and on as the sun creeps across the sky.</p>
+<p>Occasionally pokemon appear, and Blue fights them off, not going for many captures since, strong as the wilds here are, he won’t have time to train them properly for the coming fights. They pass through some caves, and Red has Pikachu use Flash to light the way, leading to a brief debate about whether he should just use a flashlight and whether even that counts enough as assisting Blue and if it’s reasonable to have Red follow Blue without a flashlight, all of which led to Blue just deciding to find another path, which Blue insisted was fine.</p>
+<p>Not long after, they reach a gully where old snow lies in hardened drifts, and Blue stops at the mouth of it checking if Soul or Sunny or Zephyr sense anything. He deliberately avoids looking at Red as he makes his decision, especially since if nearby pokemon are dark he wouldn’t notice them anyway.</p>
+<p>Sunny is the first to catch something. The houndoom’s head drops toward the snow at the mouth of the gully, and the fur along his spine lifts into a stiff ridge as a growl starts low in his chest. Soul becomes more alert, a deeper growl rumbling from his barrel chest, and Zephyr keeps circling overhead without a sound. The gully is narrow and deep enough that Blue doubts he could see much in it from up there.</p>
+<p>Then Blue spots the marks. The snow along the gully’s left wall is scored with long parallel gouges, crossing over one another, some crisp-edged and some softened by sun. At the foot of the wall is a scatter of brown and cream feathers, and a dark smear that he doesn’t need to look at closely.</p>
+<p>He’s seen cuts like those before, a week ago, on the young man at the bottom of the scree slope. He told the Rangers it was probably a crobat or sneasel. Crobat don’t climb walls.</p>
+<p>“Sneasel,” he says, and turns west. “Probably they’ll keep away with all the pokemon we have with us, but I’d take a detour if I were by myself.”</p>
+<p>“Makes sense,” is all Red says, and keeps following behind him.</p>
+<p>The long way runs along the top of a cliff, with nothing on their left but a drop toward clouds that have been filling the valleys all morning. It’s slow going, with plenty of loose stone and crusted snow, and it bends them farther west than Blue hoped to go.</p>
+<p>Red keeps up better than he did yesterday, and by early afternoon they reach the next level of the plateau. The clouds have started to rise, and spill up over the cliff edge in slow white banks until the two of them are enveloped, walking through whiteness so thick the world shrinks to the next few meters of rock and sound goes flat and close. Blue whistles Zephyr lower so he can use him to clear the fog around them with the occasional whirlwind, just like he did back in Viridian forest to reveal the shiftry that were ambushing them.</p>
+<p>A day of Red’s company is enough to attune Blue to the sound of Red’s constant footsteps behind him, so when his friend’s footsteps stop ten minutes later, he immediately looks around for whatever pokemon Red might have sensed. They’ve entered a particularly thick cloudy patch, though the area around them is relatively clear thanks to Zephyr…</p>
+<p>A moment later he realizes he should have just ignored Red stopping, and he’s about to keep walking when he hears the necklace say, “Blue.”</p>
+<p>Just that, and he knows. A quick glance at Red’s expression confirms it.</p>
+<p>“Here? Now?” Blue asks, and Red nods.</p>
+<p>Blue immediately summons Zephyr back and returns him to his ball, then swaps Soul for Incineroar. It’s probably too late, if the hybrid is already in range to talk to Red then it’s close enough to control his pokemon, but just because an ambush isn’t the goal doesn’t mean things don’t turn violent after.</p>
+<p>He wants to ask Red to return Charizard, but his friend is already typing. “They’re past the edge, in the fog,” the necklace says. “They say they won’t touch any of our pokemon.”</p>
+<p>“Return him anyway.”</p>
+<p>Red hesitates, then withdraws Charizard, who was clearly uncomfortable surrounded by the moist cloud. Sunny and Incineroar aren’t psyched about it either.</p>
+<p>Without the tail-flame, the fog seems to press a little closer, but for a while nothing happens. Wind pushes the cloud along the cliff edge in slow banks, and Blue watches, trying to find a shape in it. Incineroar stands at his left with its weight forward, Sunny at his right, both of them testing the air with clear interest, but not reacting to whatever they smell.</p>
+<p>Then a voice comes out of the fog.</p>
+<p>“Blue Oak.”</p>
+<p>In the cloudy air the sound seems to come from all around them, but his pokemon immediately turn toward the source. Blue reminds himself not to put too much stock in that. It could be a speaker the hybrid put somewhere while (floating?) somewhere further away.</p>
+<p>“Thank you for coming,” the voice continues. “I know what you think of me.”</p>
+<p>The voice is deep, and male, and even. Every word is given the same weight, and when Blue turns to Red he sees the same recognition in his eyes. It’s a digital voice, similar to Red’s.</p>
+<p>“I hope this environment makes it clear you are not at risk of Miracle Eye,” the voice goes on, “And that we can speak in good faith.”</p>
+<p>Blue’s mouth is dry. He <em>does</em> appreciate that, assuming he can trust it, and stubborn as it is, he finds himself annoyed to have a source of caution and suspicion undermined. It would be easier, with that fear, to stay on guard.</p>
+<p>Blue sets his bag down, then stands straight, hands resting on his belt. Without a better idea of which way to face, he faces away from where the speaker seems to be, staring into the white cloud and considering how to respond as he slowly turns his head in every direction, scanning for any gaps in the cloud cover.</p>
+<p>His heart is pounding. He wishes he could summon his battle calm, but for whatever reason his mind doesn’t seem to think this qualifies. It’s fine: he’s spent days deciding what to say and ask, and now that it’s here, he feels more or less prepared.</p>
+<p>“Should I consider you human?” Blue asks first, voice level. “I’m asking as straightforwardly as I know how. Would it be correct to, and do you want me to?”</p>
+<p>The hybrid doesn’t answer for a long time. When its voice returns, it’s with the same lack of emotional range. “For most of my life, it’s what I wanted more than anything. Now... I am unsure.”</p>
+<p>“Why unsure? What’s changed?”</p>
+<p>“I spent what you might call my childhood surrounded by humans. Because of my abilities, I was immersed in their thoughts, their feelings, their wants, before I knew my own. People sometimes use the metaphor of a young fish unaware of what water is to show how constant realities of our lives are often the hardest to notice. Can you guess what my earliest desire was?”</p>
+<p>Blue feels like he’s being manipulated, and wants to stop the conversation, derail it from the tracks the hybrid is setting everything on. But whatever the hybrid wants him to believe about it might be useful to him in some way. Blue shakes his head. After a moment, Red does as well.</p>
+<p>“To see the sky. I have had much time to consider my ‘childhood,’ but I still cannot know how much of that desire was my own, and how much simply the distilled desires of the many technicians, scientists, and researchers living and working in the subterranean laboratory, each yearning, one point or another, for their shifts to end so they could walk beneath the open sky again.”</p>
+<p>The two are silent for a moment, and Blue glances at Red, who merely looks thoughtful. “Is that your answer, then?” Blue asks. “You are human because humans were the minds that shaped yours?”</p>
+<p>“No. Perhaps that was true, once. But my mind is capable of things no human’s is, not even yours Red Verres. It has evolved, first by necessity, then deliberately. When I was in captivity one of my greatest fears was what it would be like to lose the minds around me, even as I yearned for freedom. Since then I have spent whole weeks when I merged with not a single other mind, as well as weeks where I spent each day in the mind of a different pokemon or person. Human psychics could not delve as deeply or as long as I did and keep themselves separate, let alone create the tulpas I have made to help integrate all the varying perspectives. What I’ve achieved is a freedom to choose what I will be, and what I have chosen is a sense of self greater than any human mind could safely contain.”</p>
+<p>Red’s expression is schooled, but his alarm (and curiosity, always curiosity) smolders beneath the mask. Blue simply nods. “Then would you agree it makes sense if humanity does not treat you like any other human?”</p>
+<p>“I would,” the hybrid says, which surprises both of them. “I am not like you. Your species must bind itself into codependence; it is the source of your strength, the primary key to your survival, both individually and as collective families, cities, regions. Hierarchy is inevitable, and in that hierarchy you must agree to submit yourselves to the judgement of your fellows. I wish for cooperation, but will not trade my independence for it.”</p>
+<p>Blue feels his pulse jump. This is it, the point he was arguing with Red and Leaf and Sabrina about… “So you admit you’d position yourself above our judgements.”</p>
+<p>“Would you make me a warlord? An emperor, who sits above the laws of any of your lands?”</p>
+<p>Blue slowly shakes his head. “People wouldn’t accept it.”</p>
+<p>“No. But then, to what human should I suborn myself, and why? The Indigo Champion? Even if I were to say yes, how would the other regions react? Some interregional committee? No. I wish to be treated as an ally against forces that threaten us all, but to be treated as human would mean to become subservient, and that would be a lie. I have been at humanity’s mercy before. I will never allow myself to be at it again.”</p>
+<p>“We’re going off-topic,” Red says, stepping forward. “It seems there are deep differences of perspective here, and I don’t expect them to get resolved in a day, or maybe ever. But humans can <em>choose</em> to cooperate. It’s not always because someone stronger than us said to, or because society would turn on us if we don’t. Sometimes the choice is about whether an action’s consequences would be better or worse with one choice or another, and yeah, people getting mad at us or trying to arrest us can be part of that, but we can also recognize that an action is wrong simply because it hurts others.”</p>
+<p>“There are humans among you who gain joy in burning houses down. Not small scraps of wood, or even small structures, though this sometimes suffices to distract them from the greater yearning for a while. Houses, as many as possible at once, in a great conflagration. You do not try to seek common cause with these humans, compromise that they may burn down a portion of the houses for their greater happiness stacked against society’s preference against this. You decide as part of collective will to disallow any house burning whatsoever, and use every means possible, starting, to be sure, with non-violent ones, to prevent it, and expect all humans with this desire to simply choose against it, or else forfeit their freedom. You do this because you know that any amount of their individual happiness is worth nothing in the face of even a single house being set ablaze, even should it not grow into greater ones.”</p>
+<p>Red sighs, then types out, “Yes, okay, I understand the analogy. You think of us as some confused village of idiots who have yet to see we’re allowing some people to burn houses down because there’s not enough collective will against it, and you’re taking non-violent action to stop them because, whether you or we like it or not, you’re part of the village too.”</p>
+<p>“It is not your fault. You are, overall, sane enough to notice the danger of allowing a house to go burnt, or even food to be stolen. Any civilization without these self-preserving instincts would have collapsed long ago. But this is something new, abstract, and vague. Your instincts do not point enough of you in the same direction. The steps of the house-burning look the same as so many other things that have led to your dominance over the world; research, trial and error, competitive striving. But what is at the end will not be the formula for potions or the schematics for a pokeball, but death. It is a perfect trap for technologically advanced civilizations.”</p>
+<p>“So that’s it,” Blue interrupts, again disliking the feeling that the hybrid is forcing the conversation into a particular shape, toward a clear conclusion. “You’re smarter than us, and more capable, so we just accept that whenever we disagree, we simply give you what you want? Would you agree to such a thing, if a stronger pokemon-human hybrid was created? Because that’s where this ends. Word of you is going to spread, and whoever created you is going to be arrested, maybe even executed as a renegade if your creation is judged similar enough to training pokemon capable of attacking humans. But if you’re still floating around, a constant threat to every region that does something you dislike, the research and knowledge won’t spread, which means instead each region banning the creation of new super powerful pokemon, they’ll be clamoring to make more, but better controlled.”</p>
+<p>Hiding, of course, that the lab was already found, because he’s worried about what the hybrid would do if it knows that might already be happening. Blue spreads his hands, wishing he knew where to direct his attention and trying to keep the frustration and mockery out of his voice. “Don’t you see that, smart as you are? There’s no scenario where humans just <em>give up</em> and let you boss them around. Even if some people like Red and Leaf and Sabrina agree, most people won’t.”</p>
+<p>“I understand why you believe so, but I wouldn’t be so sure.”</p>
+<p>The hair raises along Blue’s neck, and he feels his hands curl tight around the balls at his belt, useless though they are. “Is that—”</p>
+<p>“Mazda,” Red interrupts, necklace pitched slightly louder than usual to match the volume Blue’s been speaking in. “I expect that will sound to Blue like a threat.”</p>
+<p>Blue looks at Red, not sure whether he should be annoyed or not. He’s not sure what he would have said, exactly, but maybe it’s better that Red interrupted.</p>
+<p>The voice returns a few moments later. “Thank you for pointing that out. I did not mean it as such, and apologize for the implication. I have ever, and will ever, only use my powers to change the minds of those that are working on Unown research, or taking other actions that I believe pose a threat to the world.”</p>
+<p>“And resisting your rule isn’t part of that, if humans decide that’s the only way to continue to have autonomy?”</p>
+<p>“No. In that case, I will fight through other methods that would not lead to a collapse of trust and civilization, in the hopes that some eventual peace is possible once it is clear that one side, or the other, can’t win.” Blue wishes there was any way to read something into the tone of the digital voice. If a human was saying that Blue would expect at least <em>some</em> emotion to leak through. “I am here because I wish to avoid that outcome, and many others. My hope is that my honesty, uncomfortable as it is, may give clear sign of my preference for cooperation if at all possible.”</p>
+<p>Blue is silent for a moment, then slowly nods. “I do appreciate that… It’s more than I expected.” Blue takes a breath of cold, wet air. “But it also answers the question I wanted to ask, and not how I wanted. Human or not, if you won’t be a citizen under some set of laws, you’re something closer to a region. An independent power.”</p>
+<p>The fog shifts along the cliff edge, and Blue’s attention snaps to it, but he doesn’t see anything in the swirling whiteness. “A region of one,” the speaker says a few moments later.</p>
+<p>“Just one?” Red types, and Blue appreciates the fact that he asked it “out loud,” for his benefit. Especially since he doesn’t really understand it.</p>
+<p>“In the circumstantially relevant sense, yes.”</p>
+<p>Blue waits to see if anything else is going to come from that, then figures he’ll ask Red later. “Sure. But regions don’t just blindly trust each other either. They make treaties, and they keep checking whether the other side is keeping them, and everyone knows what happens if somebody doesn’t.” Blue resumes his slow turning, trying to keep his movements unpredictable while still watching the fog in every direction, “That’s how peace works between people who can’t just <em>make</em> each other do anything.”</p>
+<p>The pause is long enough that Blue wonders if it’s still there.</p>
+<p>“Yes,” the hybrid says. “That is nearer the truth than anything else that has been said today.”</p>
+<p>Red’s fingers are moving. “Then we’re talking about terms,” the necklace says. “What you want, what we want, and how each side can check.”</p>
+<p>Blue has been dreading that last part. The only real answer to how humans could hold the hybrid to anything is being built in a Silph lab somewhere (or worse, being built by Rocket), and it’s one of two things he can’t put on the table. Deterrence only works if the other side knows you can hurt them. If the hybrid knew what Silph was building, it might take a treaty more seriously… but it might also just decide it can’t afford to wait.</p>
+<p>Blue doesn’t look at Red, trusting his friend not to let anything leak thanks to his powers. If he can’t do that, they’re fucked in any case. Either way, he keeps his own face turned away from Red’s in case the hybrid is looking at him through his friend’s eyes.</p>
+<p>“What I want,” the hybrid says, “is for research into the unown to end. In Indigo first, and then everywhere. And for no more laboratories like the one that made me to ever exist.”</p>
+<p>On that last one, at least, they agree, though it’s terribly convenient for the hybrid. Still, he expects it to be an even harder sell than the unown research ban.</p>
+<p>Red’s fingers are already moving. “Leaf would want to know…” He pauses to finish typing. “Is there some reason you’re trying so hard to do all this alone? Some reason you haven’t tried harder to work with the League, or Interpol, or other humans?”</p>
+<p>The clouds are quiet for a while before the hybrid responds. “Her question assumes I would work within your systems if they were trustworthy. I have told you why that is not the primary consideration.” Another pause. “You may tell her that I appreciate her trust. Perhaps I would change my mind if those like her were in charge, but that world is very far from this one.”</p>
+<p>Well that sounds manipulative as hell. Blue trusts Leaf will see how, and still feel simultaneously disappointed and flattered. “You didn’t say it outright, but it seems like you <em>don’t</em> find the League trustworthy.”</p>
+<p>“I do not. But it is functional enough that I expect a unified ability to honor agreements… especially if I agree to touch no mind in Indigo that has not honestly chosen it for themselves.”</p>
+<p>Blue glances at Red, trying to read something off his surprised features. Is this a trick? “Starting when?”</p>
+<p>“When the research ends.”</p>
+<p>Red types fast. “And the people you’ve already changed? The researchers?”</p>
+<p>“They will stay as they are.”</p>
+<p>“Even if they’d choose differently, with their own minds back?”</p>
+<p>“Especially then.” The voice’s deep monotone feels extra alien after getting so used to Red’s more nuanced digital voice. “You are asking me to hand the matches back, Red Verres. I will not. Besides, they are happy now. I made sure of it before I changed their minds. If changing their minds to who they are now is a sin, surely changing them back would be as well?”</p>
+<p>Red’s fingers hover in the air, and Blue watches him decide not to type whatever he was about to say. Blue isn’t sure how he feels about it himself, but now isn’t the time to decide in any case.</p>
+<p>“I can’t make any promises,” Blue forces himself to say. “I’m not Champion.”</p>
+<p>“I know. But if you rise, you will want help against the Stormbringers.”</p>
+<p>Blue’s stomach tightens. Of course it knows. Everyone in Kanto knows, by now. “Are you offering?”</p>
+<p>“I am reminding what allies can do for each other.”</p>
+<p>He feels the pull of it, strong enough to scare him. Bringing down the Stormbringers is the thing he’s wanted since before he ever left Pallet, and here’s something that might actually be able to help. But it would be exchanging a set of false gods for another, one that’s perhaps more powerful than each of the other three.</p>
+<p>“We can talk about that at some point,” Blue finally forces out. “I don’t think it should affect anything we decide meanwhile.”</p>
+<p>The fog is quiet. Blue waits for the next thing, and it doesn’t come, and after a few seconds he realizes Red has gone still beside him, eyes unfocused, the way he looked when the contact first came.</p>
+<p>“Hey,” Blue says. “Out loud.”</p>
+<p>Red blinks, and his eyes come back into focus. His fingers move, stop, move again. The pause is a long one. “Sorry, just a side conversation, about Sabrina. I told them I had a message from her, and they wanted to hear it privately.”</p>
+<p>Blue thinks about the length of that pause. It was having a side conversation with Red while he was talking to it? Sure, he took a while in his response, but it’s still unnerving that he has no more way of knowing whether that’s all of what they talked about than he has of knowing what the hybrid does inside the minds it touches.</p>
+<p>But there’s only so many times he can have this worry; he already chose to believe his friend, and he has to keep doing it until he has reason not to. “If it’s going to matter to any of this,” he says, “I need to hear it too.”</p>
+<p>Red is still a moment, then nods (to him, or the hybrid?) and types, “I was telling Mazda about some of the stuff we talked about with her, and was just about to share the part where she said… to tell you she’s sorry. That she was wrong. That she’d like the chance to make it up to you, if you’ll give it to her. And that she’ll understand if you won’t.”</p>
+<p>The fog is silent for a long time.</p>
+<p>“She said she was sorry before,” the hybrid says at last. “Many times.” Another pause, long enough that Blue thinks it might not go on. “Then her shift would end, and she would go home, and I would stay.”</p>
+<p>Nobody says anything. The wind pushes the cloud along the cliff, but nowhere does Blue see a gap, or a figure in it. Are they expected to respond? Is the hybrid justifying itself to them, or explaining? Why? So they pass it along? Or maybe so they don’t judge it.</p>
+<p>The thought makes Blue uncomfortable, for some reason.</p>
+<p>“Tell her I heard her offer,” the hybrid says. “And I will reach out to her if I accept.”</p>
+<p><em>At which point she might go from passive observer to active hindrance in any plans against it.</em> But Blue has no time to think about that, he has to consider what he can actually offer, and what he can actually check.</p>
+<p>“Here’s what I can do,” he says. “When I’m Champion, I’ll bring a ban on unown research to the League. I can’t promise it passes, but everyone will see whether I try.” He holds up a hand before anything can answer. “In exchange, you stop now. Today. No more minds in Indigo that haven’t chosen it. That’s mandatory, because if we’re going to coexist we need to do it without people being so afraid of you they keep doubting that we can pass laws without being influenced.” It would be <em>really</em> ironic if, suddenly, being Dark becomes a political advantage, especially in Kanto.</p>
+<p>“And how will you know whether I keep to it?”</p>
+<p>“Mostly I won’t.” It costs him something to say it out loud. “But I already sent messages out asking every politician, Leader, and major influencer in Kanto to register their positions on the topic in a private database of mine if they haven’t been public about it yet. I had Gr… my grandfather and Elite Agatha and Leader Giovanni cosign the request, so I’m pretty sure people will take it seriously.”</p>
+<p>Blue’s heart is pounding as he finally reveals this card, wondering if it will be taken as an attack. If so, his endorsed response is <em>tough shit</em>, but it’s still scarier than he’d like to admit to say it here and now, when he’s feeling so exposed and vulnerable. If there’s a swarm of pokemon waiting to attack them as soon as they say something the hybrid doesn’t like, Blue will only have some warning from Sunny and his Incineroar…</p>
+<p>There’s no response, so Blue keeps talking. “Researchers don’t usually walk away from their life’s work without a reason they can explain. If any more of them do, people will know what to look for.”</p>
+<p>He glances at Red, who’s looking at him in surprise, but doesn’t say anything, or seem upset. Good. He’s happy to talk about it later if Red wants to, but he’s sure Red will get him taking such precautions and not telling him.</p>
+<p>The silence that continues goes on long enough that Blue starts to think he’s overplayed, tension rising up his back little by little, until…</p>
+<p>“The ones nearest the danger have already stopped,” the hybrid says. “I can afford to wait on the rest, for as long as you are trying.” A pause. “Agreed. It is small, and it can be checked. That is a reasonable place to begin.”</p>
+<p>Red lets out a breath Blue can hear over the wind. The tension in his own body stays for another few breaths, until no attack continues to materialize through the clouds.</p>
+<p>“I will find Red Verres again when there is need,” the hybrid says.</p>
+<p>“Wait.” It’s out before Blue has decided to say it. “One more thing. I appreciate the way you set this up, but… I want to see you. Call it paranoia, but I want to know I really spoke to you, and this isn’t some strange trick that could fool even Red.”</p>
+<p>The fog doesn’t answer. Another glance at Red, who again looks surprised, but not like there’s been any alarming reaction through psychic link. Blue counts his heartbeats to ten, then twenty, and he’s starting to believe the hybrid is already gone when Incineroar shifts his weight beside him, a low rumble in its chest, and Sunny sniffs the air.</p>
+<p>The cloud starts pulling back from a patch of the cliff edge, though there’s no sun to burn it off and the wind hasn’t changed.</p>
+<p>The hybrid is floating thirty meters out past the edge, the speaker still moving through the air toward it before hovering next to its head. It’s taller than Blue, thin and thick in ways that look wrong. Its skin is a pale grey and purple that makes it blend against the clouds, and its tail, thick at the base, curls up behind it. There’s something odd about its hands, but he can’t make them out clearly from here.</p>
+<p>Blue stares in disgusted fascination, and tries to take a picture with his brain, to burn each detail into his mind: the stubby horns, the bend of the legs, the strange “loop” connecting its head to its upper back.</p>
+<p>It all happens in maybe five seconds, just long enough for Blue to wonder if this was a mistake and the hybrid is using Miracle Eye on him, and then the clouds shift and hide it again, confirming that it’s the one moving them around. <em>Which means it could, theoretically, have opened up a gap in the clouds in a place I didn’t see, Miracle Eye me, and then…</em></p>
+<p>Blue’s hands are cramped around two balls at his belt. He makes himself let go of them, and turns to Red.</p>
+<p>Red holds up his hand, gaze unfocused… then his eyes clear, and his fingers move to type, “They’re gone.”</p>
+<p>Blue’s legs start to shake. He sits down on the nearest flat rock before they can decide for him, and after a moment Red sits beside him. Sunny comes back to lean against Blue’s knee, and Incineroar settles onto its haunches, both of them still sniffing at the fog but no longer bristling. Blue breathes in and out, slow and deep, again and again, letting his racing heart slow bit by bit.</p>
+<p>“Okay,” Blue says once he feels calm. “So.”</p>
+<p>“So.”</p>
+<p>Blue lets out another slow breath. “That went better than I expected.”</p>
+<p>Red is still beside him for a moment, then types, “Yeah?” The necklace’s voice is oddly flat, the default one when Red doesn’t add in a tone.</p>
+<p>“It still won’t answer to anyone, but it agreed to stop for now.”</p>
+<p>“I wasn’t expecting that either.” Red’s fingers keep moving. “Your idea was a good one. Nice job.”</p>
+<p>“Thanks. Sorry I didn’t tell you about it first.”</p>
+<p>“It’s fine. I get it.”</p>
+<p>He wonders if Red thinks he made it up as a bluff. The thought of what he could do to bluff the hybrid is, in fact, what led to him drafting the letter. Either way, Red would expect Blue not to tell him the truth, and it doesn’t really matter so long as the hybrid believes it.</p>
+<p>He turns to Red. “What was ‘Just one?’ about?”</p>
+<p>Red flexes his fingers, which must be cold. As he starts to type, Blue summons Zephyr to clear the cloud away from them in a series of gusts, then sends the bird in a wide circle around them to watch for threats while Incineroar and Sunny stretch and shake themselves, steam rising from their wet fur.</p>
+<p>“The thing about tulpas,” Red types. “Other selves, built inside its own mind, like the way I have my unpartitioned self when my partition is up, to help it hold all the perspectives it’s taken in. The mind I always spoke with was a tulpa, one that believed it was a tulpa for a human. So when it called itself a region of one, I wanted to know if that was still, actually, true.”</p>
+<p>Blue remembers Red talking about that at some point, but the thing about the tulpa he would always speak with is new, and creepy as hell. “And it said ‘in the circumstantially relevant sense.’”</p>
+<p>“Which I think means it’s still, functionally, one mind that’s in control of however many smaller ones.”</p>
+<p>Blue shakes his head. It was right to say it’s not human, whatever comparison Red might want to draw about himself. A committee that votes before it answers, or a person with very organized slaves to do its thinking for it… he isn’t sure which would be worse to have a treaty with.</p>
+<p>He thinks, briefly, about his travels, the miniature Glen and Elaine and Red he talked with in his head to argue travel plans and Elite strategy, then shakes the thought away. It’s completely different if those parts can be so disconnected they don’t even know whether they’re <em>human</em> or not.</p>
+<p>“That thing with the speaker,” he says. “Who do you think helped it with that?”</p>
+<p>“Fuji, probably.” Red sees his skepticism. “You think, what, they mind controlled someone to do it?”</p>
+<p>“You think that’s unlikely?”</p>
+<p>“I don’t think it’s necessary. Wherever Fuji is, he can wear a disguise, buy some equipment. Mazda can probably make money pretty easily.” There’s a pause before his fingers move again. “Probably even ethically, if they try hard enough.”</p>
+<p>They sit for a bit. “When did you set up the list?” Red asks.</p>
+<p>“Before I teleported back from Saffron. Gramps helped with the wording, and Agatha signed faster than I thought she would.” Blue shrugs. “Giovanni was the important one, though. He’s the one the other Leaders won’t want to look scared next to. If he’s on the record, they’ll all get on the record.”</p>
+<p>Red nods slowly. His fingers don’t move for a while.</p>
+<p>“And if someone’s answer changes?” he finally asks.</p>
+<p>“Then I find out why. Quietly, at first.”</p>
+<p>Red doesn’t type anything back for a while. When he does, it’s a question. “Are you going to tell Lance? About today?”</p>
+<p>Blue shakes his head. “Not yet. He’s got his own plans, and if I beat him, he’ll be stepping down to replace one of the Elites. I need to talk about it from a position of authority.”</p>
+<p>He glances at the cliff edge where the hybrid was floating, then up and around at the clear sky. Red said it’s gone, and Blue believes him. Strange as it is given all the mind control, it seemed to take every option to negotiate in good faith.</p>
+<p>But the threat it made, good faith or not, has to have an answer.</p>
+<p>“What I said about treaties,” he says. “It only works if both sides know what happens when somebody breaks one. Right now, it can hurt us and we can’t hurt it.”</p>
+<p>Red is silent. Blue turns to see his friend watching, face drawn but patient.</p>
+<p>“When I’m Champion, I’m going to make sure Silph finishes the ball. I know how you and Leaf feel about using it on the Dreamer, but it has to exist, and it has to know it exists, or what it agreed to today won’t last. Especially with that second request about no new hybrid labs. I don’t want one either, but I don’t think we can stop every region from doing it. Do you?”</p>
+<p>The wind fills the quiet, for a while. Eventually Red breaks his gaze, and types, “I’m not sure.”</p>
+<p>“Well, in the meantime I need you not to warn it. Not before I’m ready to tell it myself. I know you said there was a limit to how long you’d wait.” He swallows. “I’m asking you to wait longer.”</p>
+<p>The pause goes on long enough that Blue starts to wonder if he’s asked too much. But it’s too late. It’s in Red’s head now, the one place the hybrid has been invited into. He’s trusting Red’s partitions with it, the same way he’s trusted them with everything else.</p>
+<p>“Silph would need to make them anyway,” he adds. “For the Stormbirds. And in case Rocket makes one. So it’ll find out at some point. We just need to make sure it’s not until after we know it works. Okay?”</p>
+<p>Red stares at the ground for a moment before he types, “Can you promise that, before you decide to use the ball, we talk about it first?”</p>
+<p>Blue feels his face setting into something harder. “Talk, sure. But at the end of the day it’s not going to be up for a vote, especially not with any non-Dark people. Sorry.”</p>
+<p>Red’s fingers twitch, then twitch again, before he types, “Okay.”</p>
+<p>Blue didn’t realize there were iron bands squeezed around his chest until they suddenly relax. “Thanks.” They sit together in silence for a minute before he asks, “What was it like? In your head. How did it feel?”</p>
+<p>“Careful.” Red’s fingers still move slowly, picking each word. “Cautious. Hopeful? Wary. And gentle… I could feel how strong it was, how much it was holding back. It never pushed.”</p>
+<p>“You’d know if it did something?”</p>
+<p>“I think so.”</p>
+<p><em>I think so.</em> Blue files that away next to everything else he can’t check, and doesn’t push either. “You still trust it?”</p>
+<p>“I trust that it meant what it said today.”</p>
+<p>“Yeah,” Blue sighs, looking toward the Plateau. “Me too, I think. It’s whether people will agree that I’m worried about.”</p>
+<p>“Me too.”</p>
+<p>“What are you going to tell Leaf?” Red asks.</p>
+<p>“Everything.” Blue grimaces. “She’s going to hate the part about the researchers.”</p>
+<p>“So do I.” Red’s fingers keep moving. “But I don’t think it was lying about why.”</p>
+<p>Blue doesn’t think so either. He doesn’t like it any better for that. “And Sabrina gets her answer.”</p>
+<p>“Tonight, if she’s home.” Red rubs at his temple, then types, “I should go.”</p>
+<p>Blue looks Red over. His friend said psychic stuff has been less taxing for him ever since he worked his powers back up from the coma, but he still looks wrung out. Maybe just from the lack of sleep and thin air. “Yeah,” Blue says. “Go take some deep breaths and get some sleep.”</p>
+<p>“Jensen’s probably called in half of Interpol by now.” Red’s fingers pause, then go on. “You’ll be okay?”</p>
+<p>Blue nudges his shoulder with his own. “I’ll be fine. It was stressful, but not more than a battle with some wilds would have been.” Not strictly true. He’d have had his battle calm for that, at least.</p>
+<p>Red summons the abra he normally carries around in his backpack. Then he turns, and before Blue can hold out a fist, Red hugs him. Blue is only surprised for a moment before he squeezes him back. It goes on for longer than Blue expected, and after a few moments Blue relaxes into it, simply enjoying his friend’s presence until he lets him go.</p>
+<p>“Will <em>you</em> be okay?” Blue asks, voice soft.</p>
+<p>“Yeah.” Red’s smile is small and tired. “Good luck,” he types, and places his hand on his pokemon’s head before they vanish.</p>
+<p>And once again, Blue is alone on the mountain.</p>
+<p>Blue swaps Incineroar back for Soul, then lets Maturin out too, wishing he’d thought to summon her before blowing the cloud away so she could refill her water.</p>
+<p>He listens for a while. Wind. Water moving somewhere under the rocks. A skarmory, far off, dragging its metal scream along a cliff. His own breaths, alone, with no others to fill the silence between.</p>
+<p>“Just us again, boys,” Blue murmurs, and pats Maturin’s shell. “And girl.”</p>
+<p>Blue gets up and shoulders his bag before he looks toward the buildings of the Elite Plateau again. Not far, now. Another few days, maybe a week, tops.</p>
+<p>“Let’s go,” he says, and starts walking.</p>
+<hr />
+<p>The roof of Red’s old apartment building is warm from a day of sun, and after the mountain the air feels thick: exhaust and asphalt, frying oil from the vendors on the corner, the faint sweetness of the rooftop garden two buildings over. The first few breaths feel weird, but his headache starts loosening almost at once. He returns his abra, then sits with his back against the stairwell door as he takes some breaths.</p>
+<p>He messages Jensen first. <em>Teleported out, Saffron. I’m fine.</em> He almost adds <em>sorry</em> but doesn’t, and the confirmation reply takes under a minute.</p>
+<p>Then he lets himself think about what Mazda said at the end.</p>
+<p>The cloud had closed over them, and Red had felt them there for a few seconds longer, that cool, enormous attention turned toward him alone, so different from the tulpa he’d gotten used to talking to. He’d held up a hand to ask Blue for a moment, and listened as the words flowed into his mind:</p>
+<p><em>Your friend spoke of what happens to those who break treaties. You should also know what happens to those who build cages. If anyone makes one for me again, I will not wait to learn whether they mean to use it.</em></p>
+<p><em>This is for you, Red Verres, as a token of trust. He would hear a threat, and he would be right to. If Blue hopes to use Silph’s invention as a tool to hold me to account, then you must have some plan of your own, or else war is inevitable.</em></p>
+<p>Then it was gone, leaving Red only half paying attention as he and Blue went over the conversation, and Blue’s idea… which was, actually quite good, and helped them work out a temporary accord. But not good enough that it solves the fundamental problem.</p>
+<p>Mazda knows about the ball, of course. It might not know whether one has been built or not yet, but it knows Silph was working on it, and has no reason to think they aren’t still.</p>
+<p>That Blue asked Red not to warn Mazda about it was a clear sign that Blue didn’t just expect it to be made, he expected it to be used.</p>
+<p>Which means the agreement has a time limit already. Blue told him straight up that they could talk about it, but the final decision wouldn’t be up for a vote.</p>
+<p>If Red tells Mazda what Blue is planning, he betrays Blue, who trusted him with it knowing exactly where Mazda could find it. If he tells Blue what Mazda said, he betrays Mazda, and Blue does exactly what Mazda predicted: hears a threat, and hurries the ball along as a priority.</p>
+<p>He feels the thoughts circling around and around a drain in his mind, heavy and implacable. He knows where they’ll end up, but he goes through them anyway, because he has to try.</p>
+<p>He could go to Looker, but anything he tells Looker could reach Lance, and Lance already wants to use the thing. He could go to Sabrina, but she’d warn Mazda the first chance she got. He could try to slow the ball down himself, through Interpol or personal sabotage, maybe even a private entreaty to President Silph, but that would be betraying Blue in its own way.</p>
+<p>Whoever is Champion decides what happens with any ball Silph makes. Right now that’s Lance. In a few weeks it will probably be Blue.</p>
+<p>And there it is. The conclusion at the bottom of the funnel, bringing all thoughts to a stop.</p>
+<p>If the Champion were Red, he’d be the one holding the decision instead of standing between the two people too worried about each other to look for another option.</p>
+<p>Mazda was in his head for most of the afternoon, so he goes looking, the way he would after a deep merge, for anything that doesn’t feel like his own: a thought that arrived too smoothly, a conclusion with no road leading to it. He doesn’t find one. This thought has a road. It started days ago and a few floors down, in Sabrina’s apartment, before Mazda ever spoke to him, and he’s been walking it ever since, one reluctant step at a time.</p>
+<p>He can’t be completely sure. No one in his position could be. Maybe the estrangement between Sabrina and Mazda is all a ruse, something to make everyone think they’re not coordinating. What would he do differently, if it were? Anything?</p>
+<p>He wants to say yes. He wants to believe it’s a trick and reject the whole thing. What would Looker say? <em>Smart criminals don’t get their hands dirty, they find ways to get someone else to do it for them. And money is the dumbest way; feelings and ideology work better.</em> Is Mazda turning him into a shield, even without warping his thoughts directly?</p>
+<p>But Mazda isn’t the one who drew the line first. Blue is, and Red gets why, humanity has to look out for its own interests, but… if that means they can <em>never</em> accept any situation where they’re at a potential disadvantage…</p>
+<p>And Red knows he’s not being fair to Blue, who has done exactly what he said he would, has been entirely fair and consistent. Red is the one about to do something he never talked about with him, the one considering betraying him.</p>
+<p>He did warn them, sort of. <em>Depending on what they might say, I might decide not to keep coordinating as fully.</em> If he was just going to hold things back, like what Mazda told him, that would be fine. But taking the title from Blue is something else.</p>
+<p>He should ask for another meeting, all four of them. And he will. He owes it to Blue, at least, to do that. But the most important bit is the one thing he can’t share.</p>
+<p>He doesn’t want this. He wants a lab, and his research, and his friends. He wants to watch Blue win and cheer him on along with everyone else, and help him figure out how to save the region, maybe even the world.</p>
+<p>Blue wouldn’t eat a box of curry he hadn’t carried up the mountain himself. Everything he’s sacrificed to make this happen, and he’s still asking more of himself to make it real. To make it matter, to himself and the rest of the region.</p>
+<p>If Red does this, he’ll be tossing all that away. Spitting in the face of not just his friend, but everything he believes in. Trampling Blue’s life’s ambition, and using his own tools and mindset and lessons to do it.</p>
+<p>Blue will never forgive him. Red isn’t sure he should, no matter how much Red tells him he doesn’t want to hurt him, doesn’t want to do any of it at all.</p>
+<p><em>You also didn’t want to become a Hunter,</em> Sabrina said.</p>
+<p>Red closes his eyes tight, pain choking his breaths for a moment. He forces himself to breathe, to relax and let go of the conclusion one stiff finger at a time.</p>
+<p>There isn’t much time to wait and see, but there’s some. From what Red knows, Silph is a couple months from finishing the ball at most. Maybe they’ll figure something else out. Except…</p>
+<p>Rocket.</p>
+<p>None of this touches on Rocket. If Rocket finishes a ball of its own, Mazda won’t wait to learn what they mean to do with it either. Even if Mazda offered some kind of alliance to Lance or Blue to take them down, no one could believably promise to destroy the ball afterward.</p>
+<p>He’s been fighting Rocket for months already, hoping Looker or Leaf or someone would find the weak point or leadership for them to strike and take the whole organization down. He’s not sure he can afford to wait any more.</p>
+<p>So he has to start now. Eight badges and a team strong enough to beat the best trainer he knows isn’t something he can do in a few days if he suddenly needs to.</p>
+<p>He won’t tell Blue yet. He can’t explain why without breaking one of the two confidences he’s holding, and if Blue knew someone was coming for the title over this, the first thing he’d do is push Silph to finish sooner. He’ll need to decide what to tell Leaf, and when, and how much of today goes into the report Looker is expecting.</p>
+<p>And Bluel loses… it’ll be Lance he has to face.</p>
+<p>Gods, what a relief that would be.</p>
+<p>Red takes a deep breath and lets it out. Meanwhile, he still owes Sabrina a message... and to tell her she was right.</p>
+<p>It’s time for him to finish becoming a warrior in truth.</p>
+            </div>
+
+            <nav class="chapter-nav">
+                <a href="/pokemon/144/">← Previous</a>
+                <a href="/pokemon/">Table of Contents</a>
+                <span></span>
+            </nav>
+        </article>
+    </main>
+
+    <!-- Search Overlay -->
+    <div id="search-overlay" onclick="if(event.target.id === 'search-overlay') toggleSearch()">
+      <div class="search-container">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search chapters, episodes, and pages..."
+          oninput="performSearch(this.value)"
+          autocomplete="off"
+        />
+        <div id="search-results"></div>
+      </div>
+    </div>
+
+    <script src="/search.js"></script>
+</body>
+</html>
