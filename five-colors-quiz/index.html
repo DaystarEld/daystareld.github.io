@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.40. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.42. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -407,6 +407,9 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     s: { labels: ['That seems bad', 'Nothing like this', 'Something close', 'Sometimes', 'Many times'], vals: [-1, 0, 1, 2, 3], hint: 'Has this happened to you?' },
     l: { labels: ['Very unlikely', 'Unlikely', 'Maybe', 'Likely', 'Very likely'], vals: [0, 1, 2, 3, 4], hint: 'How likely?' },
     r: { labels: ["That's a bad reason", 'Not my reason', 'Partly', 'Often my reason', 'Mostly my reason'], vals: [-1, 0, 1, 2, 3], hint: 'How much is this your reason?' },
+    // v7.41 (Damon, 2026-12-05): shadow-check statements drop "That seems bad". Codes before v12 stored these answers one
+    // place higher (index 0 was "That seems bad"); decode() and load() shift them down. A stored -1 already scored 0 there.
+    xa: { labels: ['Not me', 'Slightly', 'Somewhat', 'Strongly', 'Core to me'], vals: [0, 1, 2, 3, 4], hint: 'How true is this of you?' },
     sf: { labels: ['Never', 'Rarely', 'Sometimes', 'Often', 'Habitually'], vals: [0, 1, 2, 3, 4], hint: 'How often?' },
     fb: { labels: ["I don't remember / Never", 'Once', 'More than once', 'Often', 'Often, from several people'], vals: [0, 1, 2, 3, 4], hint: 'Has anyone close to you said this?' },
     sr: { labels: ['Nothing like this', 'Something close', 'Sometimes', 'Many times'], vals: [0, 1, 2, 3], hint: 'Has this happened to you?' },
@@ -613,32 +616,32 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     W: [['sf', 'When I\'m stressed, how often do I fall back on rules and "how things should be done," even when they clearly aren\'t helping?'],
         ['fb', 'Within the past few years, someone close to me has told me I\'m rigid, preachy, or judgmental.'],
         ['sr', "I've held someone to a standard so firmly that it cost me something, and I wish I'd relaxed the standard."],
-        ['a', 'I have trouble letting a wrong go, even a small one.'],
+        ['xa', 'I have trouble letting a wrong go, even a small one.'],
         ['sf', "How often do I say yes to things I don't have room for, because I don't want to let anyone down?"]],
     // v7.29 (Damon, 2026-11-28): stress item widened to cover overthinking small decisions, instead of a new item.
     U: [['sf', "When I'm stressed, how often do I keep researching, planning or tinkering instead of acting, even on small decisions?"],
         ['fb', "Within the past few years, someone close to me has told me I'm cold, condescending, or overthinking things."],
         ['sr', "I've missed out on something good because I was still trying to get it right."],
-        ['a', "If something can't be measured or explained, I tend to dismiss it."],
-        ['a', 'When I notice a flaw in myself, what I feel is disgust or contempt.']],
+        ['xa', "If something can't be measured or explained, I tend to dismiss it."],
+        ['xa', 'When I notice a flaw in myself, what I feel is disgust or contempt.']],
     B: [['sf', "When I'm stressed, how often do I start treating people as a means to an end?"],
         ['fb', "Within the past few years, someone close to me, who wasn't just upset about not getting their way, has told me I'm selfish, manipulative, or only out for myself."],
         ['sr', "I've burned a bridge for a short-term gain and later regretted it."],
-        ['a', "I find it hard to put effort into anything that won't pay off for me somehow."],
-        ['a', "My time and my happiness matter more than most people's, and it's fair for me to act that way."]],
+        ['xa', "I find it hard to put effort into anything that won't pay off for me somehow."],
+        ['xa', "My time and my happiness matter more than most people's, and it's fair for me to act that way."]],
     R: [['sf', "When I'm stressed, how often do I lash out, blow up, or do something rash?"],
         ['fb', "Within the past few years, someone close to me has told me I'm unreliable, volatile, or impossible to plan around."],
         ['sr', "I've followed a feeling into a decision that hurt people I care about, and I wish I hadn't."],
-        ['a', 'When things get boring, I like to do something reckless just to feel something.'],
+        ['xa', 'When things get boring, I like to do something reckless just to feel something.'],
         // v7.16 (Damon, 2026-11-13): a fifth Red item, so a single Red answer no longer moves Red's shadow 25 points.
         ['sr', "I've dropped a commitment, a project or a person once the excitement wore off, and later wished I hadn't."]],
     G: [['sf', "When I'm stressed, how often do I go passive and wait for things to sort themselves out?"],
         ['fb', "Within the past few years, someone close to me has told me I'm stuck, passive, or resistant to any change."],
         ['sr', "I've accepted something I should have fought, and I regret it."],
         // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
-        ['a', 'What has lasted has proven itself, and usually deserves more trust than anything new.'],
+        ['xa', 'What has lasted has proven itself, and usually deserves more trust than anything new.'],
         ['sr', "I've stayed in a job, home or relationship long after it stopped being good for me, because it was safe or comfortable."],
-        ['a', 'Once things are good enough, trying to make them better mostly just stirs up trouble.']],
+        ['xa', 'Once things are good enough, trying to make them better mostly just stirs up trouble.']],
   };
   const SHADOW_DESC = {
     W: { mode: 'Too much White hardens into rigidity and self-sacrifice: rules kept past the point of helping, judgment of anyone who bends them, and saying yes to everyone at your own expense.', counter: "Red's flexibility and Black's frankness about what people actually want." },
@@ -738,6 +741,8 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   const SHITEMS = [];
   COLORS.forEach(c => SHADOW[c.k].forEach((r, i) => SHITEMS.push({ id: 'X' + c.k + (i + 1), color: c.k, scale: r[0], text: r[1] })));
   const BY_ID = Object.fromEntries(ITEMS.concat(SHITEMS).map(it => [it.id, it]));
+  const XA_IDS = SHITEMS.filter(it => it.scale === 'xa').map(it => it.id);
+  const xaShift = (o, d) => XA_IDS.forEach(k => { if (typeof o[k] === 'number') o[k] = Math.max(0, o[k] + d); });
   // Shadow items added in v7.16 go at the end of a code's shadow digits, so older codes keep their places.
   const SH_LATE = ['XR5'];
 
@@ -1064,8 +1069,8 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SKEY = 'five-colors-quiz-v6';
   let seed = 0;
-  function save() { try { localStorage.setItem(SKEY, JSON.stringify({ ans, pos, spos, seed })); } catch (e) {} }
-  function load() { try { const v = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (v && v.ans) { ans = v.ans; pos = v.pos || 0; spos = v.spos || 0; seed = v.seed || 0; } } catch (e) {} pruneRetired(); }
+  function save() { try { localStorage.setItem(SKEY, JSON.stringify({ ans, pos, spos, seed, sv: 2 })); } catch (e) {} }
+  function load() { try { const v = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (v && v.ans) { ans = v.ans; pos = v.pos || 0; spos = v.spos || 0; seed = v.seed || 0; if (!v.sv) xaShift(ans, -1); } } catch (e) {} pruneRetired(); }
   const has = k => typeof ans[k] === 'number';
   // Answers saved before v7.16 include the retired statements. Once the new ones are answered too, the retired answers are
   // dropped, so your own result and the code you share score the same statements.
@@ -1081,13 +1086,15 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   // screens of v7.11. A result opened from an older code is shared again in the newest form its answers fill: v10, v9, or v7
   // (cost digits included) when it lacks the strategy screens.
   function encode() {
-    const ver = MAINKEYS.every(has) ? 11 : V10_KEYS.every(has) ? 10 : V9_KEYS.every(has) ? 9 : 7, keys = CODE_KEYS[ver];
+    const ver = MAINKEYS.every(has) ? 12 : V10_KEYS.every(has) ? 10 : V9_KEYS.every(has) ? 9 : 7, keys = CODE_KEYS[ver];
     const shL = SH_LENS.find(n => SHKEYS.slice(0, n).every(has));
-    return 'v' + ver + '-' + keys.map(k => ans[k]).join('') + (shL ? '-' + SHKEYS.slice(0, shL).map(k => ans[k]).join('') : '');
+    // Older code versions keep the old shadow-statement places (v7.41).
+    const shv = k => ver < 12 && XA_IDS.includes(k) ? ans[k] + 1 : ans[k];
+    return 'v' + ver + '-' + keys.map(k => ans[k]).join('') + (shL ? '-' + SHKEYS.slice(0, shL).map(shv).join('') : '');
   }
   // Forgiving on purpose: chat apps add spaces, line breaks, %-escapes or trailing punctuation to long links.
   const cleanHash = h => { let t = String(h || ''); try { t = decodeURIComponent(t); } catch (e) {} return t.replace(/\s+/g, ''); };
-  const CODE_KEYS = { 6: V6_KEYS, 7: V7_KEYS, 8: V8_KEYS, 9: V9_KEYS, 10: V10_KEYS, 11: MAINKEYS };
+  const CODE_KEYS = { 6: V6_KEYS, 7: V7_KEYS, 8: V8_KEYS, 9: V9_KEYS, 10: V10_KEYS, 11: MAINKEYS, 12: MAINKEYS };  // v12 = v11 with the v7.41 shadow scale
   function decode(h) {
     const t = cleanHash(h), m = /^v(\d+)-([0-5]+)(?:-([0-5]+))?/.exec(t);
     if (!m) return null;
@@ -1095,7 +1102,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     if (!keys || m[2].length !== keys.length) return null;
     const o = {}; keys.forEach((k, i) => { o[k] = +m[2][i]; });
     if (ver === 6) o.W13 = o.W9;
-    if (m[3] && SH_LENS.includes(m[3].length)) SHKEYS.slice(0, m[3].length).forEach((k, i) => { o[k] = +m[3][i]; });
+    if (m[3] && SH_LENS.includes(m[3].length)) { SHKEYS.slice(0, m[3].length).forEach((k, i) => { o[k] = +m[3][i]; }); if (ver < 12) xaShift(o, -1); }
     return o;
   }
   // Why a link that looks like a result couldn't be opened, or '' if it doesn't look like one.
@@ -1212,7 +1219,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
         </ul>
         </details>
         <details class="pastebox"${badLink ? ' open' : ''}><summary>Open a shared result</summary>
-          <p class="said">Paste the message or code someone sent you. It starts with v11- (or v6- to v10- for older ones) and is followed by a long run of digits.</p>
+          <p class="said">Paste the message or code someone sent you. It starts with v12- (or v6- to v11- for older ones) and is followed by a long run of digits.</p>
           <div class="row"><input id="paste" class="paste" type="text" placeholder="Paste the message or code here" autocomplete="off" spellcheck="false" aria-label="Shared result"><button class="btn ghost" id="openres">Open it</button></div>
           <p class="said" id="pastemsg" aria-live="polite"></p>
         </details>
@@ -1970,9 +1977,9 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
           <h1>${esc(id.title)}</h1>
           <p class="hero-sub">${subTips(id.sub, id.w)}</p>
           ${id.ks.length ? `<div class="idchips">${id.ks.map((k, i) => `<span class="idchip" style="--c:${CBY[k].css};--i:${i}" data-tip="${esc(tipColor(sc, k) + ' ' + (sc[k].score >= Math.max(...COLORS.map(c => sc[c.k].score)) ? "It's your top color." : `It's within ${fmtW(id.w)} points of your top color, so it's part of your identity.`))}">${orb(k)}${CBY[k].name}<b data-count="${Math.round(sc[k].score)}">${Math.round(sc[k].score)}</b></span>`).join('')}</div>` : ''}
-          <!-- v7.39 (Damon, 2026-12-05): strongest color and biggest growth edge, side by side, right at the top. -->
+          <!-- v7.39 (Damon, 2026-12-05): strongest color and biggest growth edge, side by side, right at the top; v7.42: highest shadow too. -->
           ${(() => { const by = COLORS.slice().sort((a, b) => sc[b.k].score - sc[a.k].score), hi = by[0], lo = by[4], loL = lowestLayer(sc[lo.k].facets);
-            return `<div class="edges"><p><span class="edge-k">Strongest color</span> ${orb(hi.k)}<b>${hi.name}</b> ${tipSpan(Math.round(sc[hi.k].score), tipColor(sc, hi.k))}</p><p><span class="edge-k">Biggest growth edge</span> ${orb(lo.k)}<b>${lo.name}</b> ${tipSpan(Math.round(sc[lo.k].score), tipColor(sc, lo.k))} <span class="edge-start">(start with ${loL})</span> <button class="linkbtn" data-jump="sec-change">See ways to grow</button></p></div>`; })()}
+            return `<div class="edges"><p><span class="edge-k">Strongest color</span> ${orb(hi.k)}<b>${hi.name}</b> ${tipSpan(Math.round(sc[hi.k].score), tipColor(sc, hi.k))}</p><p><span class="edge-k">Biggest growth edge</span> ${orb(lo.k)}<b>${lo.name}</b> ${tipSpan(Math.round(sc[lo.k].score), tipColor(sc, lo.k))} <span class="edge-start">(start with ${loL})</span> <button class="linkbtn" data-jump="sec-change">See ways to grow</button></p>${shadowShown() ? (() => { const hk = COLORS.reduce((m, c) => shadowScore(ans, c.k) > shadowScore(ans, m.k) ? c : m, COLORS[0]).k; return `<p><span class="edge-k">Highest shadow</span> ${orb(hk)}<b>${CBY[hk].name}</b> ${tipSpan(Math.round(shadowScore(ans, hk)), tipShadow(hk))} <button class="linkbtn" data-jump="sec-shadow">See shadow</button></p>`; })() : ''}</div>`; })()}
         </div>
         <div class="hero-actions">
           <div class="row">
