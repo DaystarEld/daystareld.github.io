@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.37. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.38. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -413,7 +413,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     ac: { labels: ['That seems bad', 'Not me', 'Slightly', 'Somewhat', 'Strongly', 'Breaking your commitment always has a cost.'], vals: [-1, 0, 1, 2, 3, 4], hint: 'How true is this of you?' },
   };
   const maxOf = k => Math.max(...SCALES[k].vals);
-  const NEAR = 5, FLOOR = 45, GOLD_AT = 50, ELDRAZI = 35, FLAG_AT = 70;
+  const NEAR = 5, FLOOR = 45, GOLD_AT = 50, GOLD_ALL = 75, ELDRAZI = 35, FLAG_AT = 70;  // GOLD_ALL: v7.38 (Damon, 2026-12-05)
 
   // [layer, type, reverse, scale, text, source]  source 'D' = written by Damon
   const RAW = {
@@ -832,10 +832,12 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur',
   };
   // Identity: your top color plus every color within NEAR points of it, counting only colors at FLOOR or more.
-  // Gold: all five within NEAR points of each other, and all at GOLD_AT or more.
+  // Gold: all five within NEAR points of each other and all at GOLD_AT or more, or (v7.38, Damon) all five at GOLD_ALL or more,
+  // however far apart. Gold is checked before the mono, guild, shard and four- or five-color labels.
   function identity(sc) {
     const S = k => sc[k].score, vals = COLORS.map(c => S(c.k)), top = Math.max(...vals), bottom = Math.min(...vals);
     const ks = top >= FLOOR ? COLORS.filter(c => S(c.k) >= FLOOR && S(c.k) >= top - NEAR).map(c => c.k) : [];
+    if (bottom >= GOLD_ALL) return { title: 'Gold', sub: 'All five colors are ' + GOLD_ALL + ' or above.', ks: COLORS.map(c => c.k) };
     if (!ks.length) return top <= ELDRAZI
       ? { title: 'Eldrazi', sub: 'No color scored above ' + ELDRAZI + '. You sit outside the color wheel, at least as this quiz measures it.', ks }
       : { title: 'Colorless', sub: 'No color reached ' + FLOOR + '. You hold some of several without any one driving you.', ks };
@@ -891,11 +893,12 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     100: '100: the top of every bar. The top answer on every question gets a color there, and trade-off points never take it past.',
     near: `${NEAR} points: how close another color has to be to your top color to share your identity, as long as it's at ${FLOOR} or more.`,
     floor: `${FLOOR}: a color needs at least this to count toward your identity. If none reaches it, you're Colorless.`,
-    gold: `${GOLD_AT}: for Gold, every color needs at least this, and all five have to be within ${NEAR} points of each other.`,
+    gold: `${GOLD_AT}: one way to be Gold is all five colors at this or more and within ${NEAR} points of each other. The other is all five at ${GOLD_ALL} or more.`,
+    goldAll: `${GOLD_ALL}: with all five colors at this or more you're Gold, however far apart they are.`,
     eldrazi: `${ELDRAZI}: if no color scores above this, you're Eldrazi, outside the color wheel as this quiz measures it.`,
     shadow40: '40: from here up, a shadow gets a note in the Shadow section and a mention in In brief.',
   };
-  const TIP_ID = { [NEAR]: 'near', [FLOOR]: 'floor', [GOLD_AT]: 'gold', [ELDRAZI]: 'eldrazi' };
+  const TIP_ID = { [NEAR]: 'near', [FLOOR]: 'floor', [GOLD_AT]: 'gold', [GOLD_ALL]: 'goldAll', [ELDRAZI]: 'eldrazi' };
   const TIP_CONF = {
     all: `Every trade-off adds the same ${CONF_PTS} points in all, whatever you answer. Your answer only decides how they're split between its two colors.`,
     strong: `Strongly: all ${CONF_PTS} go to the color on the side you pick, and none to the other.`,
@@ -1478,7 +1481,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       text(band(s), X1, y + 40, 14, SANS, P.muted, { align: 'right' });
       y += 36;
     });
-    y += 30; y = wrap(`Color identity: your top color plus any within ${NEAR} points of it (if ${FLOOR} or more); Gold when all five are within ${NEAR} points of each other and at ${GOLD_AT} or above. Each bar is scored on its own: the average of its three layers, plus up to ${2 * CONF_PTS} points from its two trade-offs, up to 100.`, X0, y, X1 - X0, 15, SANS, P.muted, 22) - 22;
+    y += 30; y = wrap(`Color identity: your top color plus any within ${NEAR} points of it (if ${FLOOR} or more); Gold when all five are within ${NEAR} points of each other and at ${GOLD_AT} or above, or all five are at ${GOLD_ALL} or above. Each bar is scored on its own: the average of its three layers, plus up to ${2 * CONF_PTS} points from its two trade-offs, up to 100.`, X0, y, X1 - X0, 15, SANS, P.muted, 22) - 22;
     // grids
     const cw = (X1 - X0 - 190) / 5, gx = X0 + 190;
     const grid = (rows, maxV) => {
@@ -1976,7 +1979,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       <div class="card" id="sec-colors">
         <div><h2>Your five colors</h2><p class="lede">A high bar is something you already do well. A low bar isn't a flaw, just a color with room to grow. Each bar is the average of that color's virtues, motives and strategies, plus up to ${tipSpan(2 * CONF_PTS, TIP_CONF.two)} points from the two trade-offs it's part of, and stops at ${tipSpan(100, TIP_AT[100])}. Answers like "That seems bad" can push a color below zero. Tap a color to see its virtues, motives and strategies.</p></div>
         <div class="bars">${bars}<div class="axis"><span></span><div>${[0, 25, 50, 75, 100].map(n => `<span data-tip="${esc(TIP_AT[n])}">${n}</span>`).join('')}</div><span></span></div></div>
-        <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. Before trade-off points, a ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color within ${tipSpan(NEAR, TIP_AT.near)} points of it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. All five within ${tipSpan(NEAR, TIP_AT.near)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Gold. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
+        <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. Before trade-off points, a ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color within ${tipSpan(NEAR, TIP_AT.near)} points of it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. All five within ${tipSpan(NEAR, TIP_AT.near)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Gold, and so is all five at ${tipSpan(GOLD_ALL, TIP_AT.goldAll)} or above. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
       </div>
       <div class="card" id="sec-change">
         <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. "Start here" marks the layer where that color is lowest for you. Having too much of a color is a separate issue, covered under Shadow.</p></div>
