@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.38. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.40. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,6 +201,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero-sub { color: var(--muted); max-width: 46ch; }
 .hero-actions { grid-area: act; display: flex; flex-direction: column; gap: 10px; align-self: start; min-width: 0; }
 .idchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.edges { display: flex; flex-direction: column; gap: 4px; font-size: .95rem; }
+.edges p { margin: 0; }
+.edges .edge-k { display: inline-block; color: var(--muted); min-width: 10.5em; }
+.edges .orb { vertical-align: -2px; margin-right: 5px; }
+.edges .linkbtn { font-size: .85rem; }
+.edges .edge-start { color: var(--muted); }
 .idchip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent); font-weight: 600; font-size: .92rem; }
 .idchip .orb { width: 20px; height: 20px; }
 .idchip b { font-family: var(--f-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -414,6 +420,12 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   };
   const maxOf = k => Math.max(...SCALES[k].vals);
   const NEAR = 5, FLOOR = 45, GOLD_AT = 50, GOLD_ALL = 75, ELDRAZI = 35, FLAG_AT = 70;  // GOLD_ALL: v7.38 (Damon, 2026-12-05)
+  // v7.40 (Damon, 2026-12-05: mono came up too often and felt like a punishment for high scorers): the identity window grows
+  // with the top color: NEAR points, plus 1 for every 4 points the top color is above 50 (10 at 70, 15 at 90, 17.5 at 100).
+  // Gold's "within NEAR of each other" rule keeps the flat NEAR.
+  const nearFor = top => NEAR + Math.max(0, top - 50) / 4;
+  const fmtW = w => String(Math.round(w * 10) / 10);
+  const NEAR_HOW = `${NEAR} points, plus 1 for every 4 points your top color is above 50 (so 10 at 70, and 15 at 90)`;
 
   // [layer, type, reverse, scale, text, source]  source 'D' = written by Damon
   const RAW = {
@@ -831,24 +843,25 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic',
     WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur',
   };
-  // Identity: your top color plus every color within NEAR points of it, counting only colors at FLOOR or more.
+  // Identity: your top color plus every color within nearFor(top) points of it, counting only colors at FLOOR or more.
   // Gold: all five within NEAR points of each other and all at GOLD_AT or more, or (v7.38, Damon) all five at GOLD_ALL or more,
   // however far apart. Gold is checked before the mono, guild, shard and four- or five-color labels.
   function identity(sc) {
     const S = k => sc[k].score, vals = COLORS.map(c => S(c.k)), top = Math.max(...vals), bottom = Math.min(...vals);
-    const ks = top >= FLOOR ? COLORS.filter(c => S(c.k) >= FLOOR && S(c.k) >= top - NEAR).map(c => c.k) : [];
-    if (bottom >= GOLD_ALL) return { title: 'Gold', sub: 'All five colors are ' + GOLD_ALL + ' or above.', ks: COLORS.map(c => c.k) };
+    const w = nearFor(top), W = fmtW(w);
+    const ks = top >= FLOOR ? COLORS.filter(c => S(c.k) >= FLOOR && S(c.k) >= top - w).map(c => c.k) : [];
+    if (bottom >= GOLD_ALL) return { title: 'Gold', sub: 'All five colors are ' + GOLD_ALL + ' or above.', ks: COLORS.map(c => c.k), w };
     if (!ks.length) return top <= ELDRAZI
-      ? { title: 'Eldrazi', sub: 'No color scored above ' + ELDRAZI + '. You sit outside the color wheel, at least as this quiz measures it.', ks }
-      : { title: 'Colorless', sub: 'No color reached ' + FLOOR + '. You hold some of several without any one driving you.', ks };
-    if (ks.length === 5 && bottom >= GOLD_AT) return { title: 'Gold', sub: 'All five colors are within ' + NEAR + ' points of each other, and all are ' + GOLD_AT + ' or above.', ks };
+      ? { title: 'Eldrazi', sub: 'No color scored above ' + ELDRAZI + '. You sit outside the color wheel, at least as this quiz measures it.', ks, w }
+      : { title: 'Colorless', sub: 'No color reached ' + FLOOR + '. You hold some of several without any one driving you.', ks, w };
+    if (top - bottom <= NEAR && bottom >= GOLD_AT) return { title: 'Gold', sub: 'All five colors are within ' + NEAR + ' points of each other, and all are ' + GOLD_AT + ' or above.', ks, w };
     const words = ks.map(k => CBY[k].name).join('-');
     const title = ks.length === 1 ? 'Mono-' + words : ks.length === 5 ? 'Five-color' : ks.length === 4 ? 'Four-color' : NAMES[ks.join('')];
-    const sub = ks.length === 1 ? 'Your identity is your top color, ' + words + '. Nothing else came within ' + NEAR + ' points of it.'
-      : ks.length === 5 ? 'All five colors came within ' + NEAR + ' points of your top color, but not all reached ' + GOLD_AT + ', so this isn\'t Gold.'
-      : ks.length === 4 ? 'Everything except ' + COLORS.find(c => !ks.includes(c.k)).name + ' came within ' + NEAR + ' points of your top color.'
-      : words + (ks.length === 2 ? ' guild' : ' clan or shard') + ': your top color and any within ' + NEAR + ' points of it.';
-    return { title, sub, ks };
+    const sub = ks.length === 1 ? 'Your identity is your top color, ' + words + '. Nothing else came within ' + W + ' points of it.'
+      : ks.length === 5 ? 'All five colors came within ' + W + ' points of your top color. Gold takes all five within ' + NEAR + ' points of each other and at ' + GOLD_AT + ' or above, or all five at ' + GOLD_ALL + ' or above.'
+      : ks.length === 4 ? 'Everything except ' + COLORS.find(c => !ks.includes(c.k)).name + ' came within ' + W + ' points of your top color.'
+      : words + (ks.length === 2 ? ' guild' : ' clan or shard') + ': your top color and any within ' + W + ' points of it.';
+    return { title, sub, ks, w };
   }
   const TENSIONS = {
     WB: ['White', 'Black', 'You care about the good of the group and about your own good. The question this pairing keeps asking is "who is inside my circle of concern?"'],
@@ -891,14 +904,15 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     50: '50: where Real begins, the point where a color is a real part of how you live. Before trade-off points, it\'s like answering "Somewhat" across the board.',
     75: '75: inside Strong (70–84). Before trade-off points, it\'s like answering "Strongly" across the board.',
     100: '100: the top of every bar. The top answer on every question gets a color there, and trade-off points never take it past.',
-    near: `${NEAR} points: how close another color has to be to your top color to share your identity, as long as it's at ${FLOOR} or more.`,
+    near: `How close another color has to be to your top color to share your identity, as long as it's at ${FLOOR} or more: ${NEAR_HOW}. The higher your top color, the more room.`,
+    goldNear: `${NEAR} points: one way to be Gold is all five colors within this of each other and all at ${GOLD_AT} or more.`,
     floor: `${FLOOR}: a color needs at least this to count toward your identity. If none reaches it, you're Colorless.`,
     gold: `${GOLD_AT}: one way to be Gold is all five colors at this or more and within ${NEAR} points of each other. The other is all five at ${GOLD_ALL} or more.`,
     goldAll: `${GOLD_ALL}: with all five colors at this or more you're Gold, however far apart they are.`,
     eldrazi: `${ELDRAZI}: if no color scores above this, you're Eldrazi, outside the color wheel as this quiz measures it.`,
     shadow40: '40: from here up, a shadow gets a note in the Shadow section and a mention in In brief.',
   };
-  const TIP_ID = { [NEAR]: 'near', [FLOOR]: 'floor', [GOLD_AT]: 'gold', [GOLD_ALL]: 'goldAll', [ELDRAZI]: 'eldrazi' };
+  const TIP_ID = { [NEAR]: 'goldNear', [FLOOR]: 'floor', [GOLD_AT]: 'gold', [GOLD_ALL]: 'goldAll', [ELDRAZI]: 'eldrazi' };
   const TIP_CONF = {
     all: `Every trade-off adds the same ${CONF_PTS} points in all, whatever you answer. Your answer only decides how they're split between its two colors.`,
     strong: `Strongly: all ${CONF_PTS} go to the color on the side you pick, and none to the other.`,
@@ -983,7 +997,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   const tipPlain = t => t.replace(TIP_TOK, '$1');
   const tipHtml = t => esc(t).replace(TIP_TOK, (m, a, b) => `<span class="tipnum" data-tip="${b}">${a}</span>`);
   const tipSpan = (html, tip, cls = 'tipnum') => `<span${cls ? ` class="${cls}"` : ''} data-tip="${esc(tip)}">${html}</span>`;
-  const subTips = s => esc(s).replace(/\b\d+\b/g, d => TIP_ID[d] ? tipSpan(d, TIP_AT[TIP_ID[d]]) : d);
+  const subTips = (s, w) => esc(s).replace(/\b\d+(?:\.\d+)?\b/g, d => w != null && d === fmtW(w) ? tipSpan(d, `${d} points: ${TIP_AT.near}`) : TIP_ID[d] ? tipSpan(d, TIP_AT[TIP_ID[d]]) : d);
   function summaryParas(sc, mark = t => t) {
     const out = [];
     const by = COLORS.slice().sort((a, b) => sc[b.k].score - sc[a.k].score);
@@ -1481,7 +1495,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       text(band(s), X1, y + 40, 14, SANS, P.muted, { align: 'right' });
       y += 36;
     });
-    y += 30; y = wrap(`Color identity: your top color plus any within ${NEAR} points of it (if ${FLOOR} or more); Gold when all five are within ${NEAR} points of each other and at ${GOLD_AT} or above, or all five are at ${GOLD_ALL} or above. Each bar is scored on its own: the average of its three layers, plus up to ${2 * CONF_PTS} points from its two trade-offs, up to 100.`, X0, y, X1 - X0, 15, SANS, P.muted, 22) - 22;
+    y += 30; y = wrap(`Color identity: your top color plus any within ${NEAR_HOW} (if ${FLOOR} or more); Gold when all five are within ${NEAR} points of each other and at ${GOLD_AT} or above, or all five are at ${GOLD_ALL} or above. Each bar is scored on its own: the average of its three layers, plus up to ${2 * CONF_PTS} points from its two trade-offs, up to 100.`, X0, y, X1 - X0, 15, SANS, P.muted, 22) - 22;
     // grids
     const cw = (X1 - X0 - 190) / 5, gx = X0 + 190;
     const grid = (rows, maxV) => {
@@ -1954,8 +1968,11 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
         <div class="hero-text">
           <span class="eyebrow">${example ? 'Example result' : shared ? 'Shared result' : 'Your result'}</span>
           <h1>${esc(id.title)}</h1>
-          <p class="hero-sub">${subTips(id.sub)}</p>
-          ${id.ks.length ? `<div class="idchips">${id.ks.map((k, i) => `<span class="idchip" style="--c:${CBY[k].css};--i:${i}" data-tip="${esc(tipColor(sc, k) + ' ' + (sc[k].score >= Math.max(...COLORS.map(c => sc[c.k].score)) ? "It's your top color." : `It's within ${NEAR} points of your top color, so it's part of your identity.`))}">${orb(k)}${CBY[k].name}<b data-count="${Math.round(sc[k].score)}">${Math.round(sc[k].score)}</b></span>`).join('')}</div>` : ''}
+          <p class="hero-sub">${subTips(id.sub, id.w)}</p>
+          ${id.ks.length ? `<div class="idchips">${id.ks.map((k, i) => `<span class="idchip" style="--c:${CBY[k].css};--i:${i}" data-tip="${esc(tipColor(sc, k) + ' ' + (sc[k].score >= Math.max(...COLORS.map(c => sc[c.k].score)) ? "It's your top color." : `It's within ${fmtW(id.w)} points of your top color, so it's part of your identity.`))}">${orb(k)}${CBY[k].name}<b data-count="${Math.round(sc[k].score)}">${Math.round(sc[k].score)}</b></span>`).join('')}</div>` : ''}
+          <!-- v7.39 (Damon, 2026-12-05): strongest color and biggest growth edge, side by side, right at the top. -->
+          ${(() => { const by = COLORS.slice().sort((a, b) => sc[b.k].score - sc[a.k].score), hi = by[0], lo = by[4], loL = lowestLayer(sc[lo.k].facets);
+            return `<div class="edges"><p><span class="edge-k">Strongest color</span> ${orb(hi.k)}<b>${hi.name}</b> ${tipSpan(Math.round(sc[hi.k].score), tipColor(sc, hi.k))}</p><p><span class="edge-k">Biggest growth edge</span> ${orb(lo.k)}<b>${lo.name}</b> ${tipSpan(Math.round(sc[lo.k].score), tipColor(sc, lo.k))} <span class="edge-start">(start with ${loL})</span> <button class="linkbtn" data-jump="sec-change">See ways to grow</button></p></div>`; })()}
         </div>
         <div class="hero-actions">
           <div class="row">
@@ -1979,7 +1996,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       <div class="card" id="sec-colors">
         <div><h2>Your five colors</h2><p class="lede">A high bar is something you already do well. A low bar isn't a flaw, just a color with room to grow. Each bar is the average of that color's virtues, motives and strategies, plus up to ${tipSpan(2 * CONF_PTS, TIP_CONF.two)} points from the two trade-offs it's part of, and stops at ${tipSpan(100, TIP_AT[100])}. Answers like "That seems bad" can push a color below zero. Tap a color to see its virtues, motives and strategies.</p></div>
         <div class="bars">${bars}<div class="axis"><span></span><div>${[0, 25, 50, 75, 100].map(n => `<span data-tip="${esc(TIP_AT[n])}">${n}</span>`).join('')}</div><span></span></div></div>
-        <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. Before trade-off points, a ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color within ${tipSpan(NEAR, TIP_AT.near)} points of it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. All five within ${tipSpan(NEAR, TIP_AT.near)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Gold, and so is all five at ${tipSpan(GOLD_ALL, TIP_AT.goldAll)} or above. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
+        <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. Before trade-off points, a ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color close enough to it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. Close enough means within ${tipSpan(NEAR_HOW, TIP_AT.near)}. All five within ${tipSpan(NEAR, TIP_AT.goldNear)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Gold, and so is all five at ${tipSpan(GOLD_ALL, TIP_AT.goldAll)} or above. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
       </div>
       <div class="card" id="sec-change">
         <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. "Start here" marks the layer where that color is lowest for you. Having too much of a color is a separate issue, covered under Shadow.</p></div>
@@ -2047,6 +2064,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     const lb = document.getElementById('ledgerbox');
     lb.ontoggle = () => { ledgerOpen = lb.open; const h = lb.querySelector('.sumhint'); h.textContent = lb.open ? 'Hide' : 'Show all ' + nScored() + ' scored answers'; if (lb.open) h.removeAttribute('data-tip'); else h.setAttribute('data-tip', tipScored()); };
     const nav = app.querySelector('.secnav');
+    app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => document.getElementById(b.dataset.jump).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
     nav.querySelectorAll('.secbtn').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
     if (secObs) secObs.disconnect();
     if ('IntersectionObserver' in window) {
