@@ -1,0 +1,2133 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Five Colors Quiz</title>
+<!-- Five Colors Quiz, standalone build of v7.33. One self-contained file: host it anywhere. -->
+<meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column; quiz is one card per screen, results are a ledger of five mana bars then every answer itemized. */
+:root {
+  --bg: #f3f4f7; --surface: #ffffff; --ink: #1a1c23; --muted: #5b6170; --line: #dcdfe6; --soft: #eceef3;
+  --w: #c9a53a; --u: #2d6db3; --b: #4b3f58; --r: #c23f2e; --g: #2e7b49;
+  --f-display: "Marcellus", "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111318; --surface: #1a1d24; --ink: #eceef3; --muted: #9aa1b0; --line: #2d323c; --soft: #232731;
+  --w: #e3c766; --u: #67a3e6; --b: #a493b9; --r: #ea6a54; --g: #5db57b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #1a1d24; --ink: #eceef3; --muted: #9aa1b0; --line: #2d323c; --soft: #232731;
+  --w: #e3c766; --u: #67a3e6; --b: #a493b9; --r: #ea6a54; --g: #5db57b; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.4rem; line-height: 1.1; }
+h2 { font-size: 1.6rem; line-height: 1.2; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.eyebrow { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lede { color: var(--muted); max-width: 62ch; }
+.pips { display: flex; gap: 8px; }
+.pip { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+button { font: inherit; cursor: pointer; }
+.btn { border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible, .opt:focus-visible, .tab:focus-visible, .linkbtn:focus-visible, .bar-row:focus-visible { outline: 2px solid var(--u); outline-offset: 2px; }
+.linkbtn { background: none; border: 0; color: var(--muted); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+
+/* quiz */
+.progress { display: flex; flex-direction: column; gap: 6px; }
+.track { height: 4px; background: var(--soft); border-radius: 2px; overflow: hidden; }
+.track > span { display: block; height: 100%; background: var(--ink); transition: width .2s; }
+.count { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); }
+.qtext { font-size: 1.3rem; line-height: 1.4; font-family: var(--f-display); }
+.scale-hint { font-size: .8rem; color: var(--muted); }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 12px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 11px 14px; }
+.opt:hover { border-color: var(--muted); }
+.opt[aria-pressed="true"] { border-color: var(--ink); background: var(--soft); font-weight: 600; }
+.opt .k { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); width: 1.2em; }
+.scen-item { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.scen-item:first-of-type { border-top: 0; padding-top: 0; }
+.mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mini .opt { justify-content: center; padding: 8px 4px; font-size: .78rem; text-align: center; }
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* results */
+.identity { display: flex; flex-direction: column; gap: 10px; }
+.identity h1 { font-size: 2.8rem; }
+.bars { display: flex; flex-direction: column; gap: 4px; }
+.bar-row { display: grid; grid-template-columns: 64px 1fr 86px; gap: 12px; align-items: center; background: none; border: 0; color: var(--ink); padding: 8px 0; text-align: left; border-radius: 6px; }
+.bar-row .name { font-weight: 600; }
+.bar-track { position: relative; height: 22px; background: var(--soft); border-radius: 4px; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--c); border-radius: 4px; }
+.bar-row.below .bar-fill { opacity: .45; }
+.thresh { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 2px dashed var(--muted); }
+.floor { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 2px dotted var(--muted); opacity: .7; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--muted); }
+.legend i.dot { border-left-style: dotted; }
+.grow { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.grow:first-of-type { border-top: 0; padding-top: 0; }
+.grow-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.grow-head h3 { display: flex; align-items: center; gap: 8px; }
+.steps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: .92rem; }
+.steps li .lay { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-top: 2px; }
+.steps li.start .lay { color: var(--ink); }
+.steps li.start .lay::after { content: 'Start here'; display: block; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); }
+.mapwrap { overflow-x: auto; }
+table.layermap { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.layermap thead th:first-child { width: 22%; }
+@media (max-width: 520px) { .layermap th { font-size: .66rem; padding: 2px 0; } .layermap td { padding: 8px 0; font-size: .85rem; } table.layermap { border-spacing: 3px; } }
+.layermap th { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: left; padding: 2px 4px; }
+.layermap th.c { text-align: center; }
+.layermap td { position: relative; text-align: center; font-family: var(--f-mono); padding: 10px 4px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.layermap td .tint { position: absolute; inset: 0; background: var(--c); }
+.layermap td b { position: relative; font-weight: 500; }
+.layermap td.low b { color: var(--muted); }
+
+.bar-score { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.bar-score b { font-size: 1.1rem; }
+.bar-score small { display: block; color: var(--muted); font-size: .72rem; font-family: var(--f-body); }
+.facets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px 76px; }
+.facet { background: var(--soft); border-radius: 6px; padding: 8px 10px; font-size: .82rem; }
+.facet b { font-family: var(--f-mono); font-size: 1rem; display: block; }
+.axis { display: grid; grid-template-columns: 64px 1fr 86px; gap: 12px; font-family: var(--f-mono); font-size: .7rem; color: var(--muted); }
+.axis div { display: flex; justify-content: space-between; }
+.note { border-left: 3px solid var(--c, var(--muted)); padding: 4px 0 4px 14px; color: var(--ink); }
+.note p + p { margin-top: 4px; }
+.note .muted { color: var(--muted); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: .85rem; display: inline-flex; gap: 6px; align-items: center; }
+.tab[aria-selected="true"] { border-color: var(--ink); background: var(--soft); font-weight: 600; }
+.tab .pip { width: 10px; height: 10px; }
+.ledger { display: flex; flex-direction: column; }
+.lg-color { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 6px; border-bottom: 2px solid var(--c); gap: 12px; }
+.lg-color h3 { display: flex; align-items: center; gap: 8px; }
+.lg-facet { display: flex; justify-content: space-between; padding: 12px 0 4px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; gap: 12px; }
+.lg-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.lg-q { min-width: 0; }
+.lg-meta { grid-column: 1; font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.lg-meta .ans { color: var(--ink); font-weight: 500; }
+.tag { font-family: var(--f-mono); font-size: .72rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.tag.rev { border-color: var(--muted); }
+.lg-pts { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lg-pts b { font-size: 1rem; }
+.lg-pts small { display: block; color: var(--muted); font-size: .72rem; }
+.poles { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+.poles > span { display: inline-flex; align-items: center; gap: 8px; }
+.conflicts { display: flex; flex-direction: column; gap: 16px; }
+.cf { display: flex; flex-direction: column; gap: 8px; }
+.cf-head { display: flex; justify-content: space-between; gap: 12px; font-size: .85rem; color: var(--muted); }
+.cf-head .mono { color: var(--ink); }
+.cf-line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; font-size: .88rem; }
+.cf-pole { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.cf-pole.r { justify-content: flex-end; text-align: right; }
+.cf-track { display: flex; gap: 8px; align-items: center; }
+.cf-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
+.cf-dot.on { background: var(--c); border-color: var(--c); transform: scale(1.35); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.toast { font-size: .85rem; color: var(--muted); }
+.formula { font-family: var(--f-mono); font-size: .82rem; background: var(--soft); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+
+@media (max-width: 520px) {
+  h1 { font-size: 2rem; } .identity h1 { font-size: 2.2rem; }
+  .card { padding: 18px; }
+  .bar-row, .axis { grid-template-columns: 52px 1fr 70px; gap: 8px; }
+  .facets { margin-left: 0; grid-template-columns: 1fr; }
+  .mini .opt { font-size: .68rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.mini { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+.optrow-label { display: flex; align-items: center; gap: 8px; }
+.optrow-label b { font-weight: 600; }
+.shadow-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: repeating-linear-gradient(135deg, var(--c) 0 5px, transparent 5px 9px); opacity: .8; }
+.shadow-row { display: grid; grid-template-columns: 64px 1fr 86px; gap: 12px; align-items: center; padding: 6px 0; }
+.shadow-row .name { font-weight: 600; }
+.chg { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.chg:first-of-type { border-top: 0; padding-top: 0; }
+.chg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.chg-head h3 { display: flex; align-items: center; gap: 8px; }
+.said { font-size: .85rem; color: var(--muted); }
+.said b { color: var(--ink); font-weight: 600; }
+.layermap td.neg .tint { background: repeating-linear-gradient(135deg, var(--c) 0 4px, transparent 4px 8px); }
+.layermap td.neg b { color: var(--ink); }
+.flavor-top { font-size: .72rem; color: var(--muted); display: block; font-weight: 500; }
+@media (max-width: 520px) { .shadow-row { grid-template-columns: 52px 1fr 70px; gap: 8px; } }
+.mini .opt { flex-direction: column; gap: 2px; }
+.mk { font-family: var(--f-mono); font-size: .66rem; color: var(--muted); line-height: 1; font-weight: 400; }
+.scen-item { border-left: 3px solid transparent; padding-left: 12px; margin-left: -15px; padding-bottom: 6px; transition: border-color .15s, background-color .15s; }
+.scen-item.active { border-left-color: var(--ink); background: linear-gradient(90deg, var(--soft), transparent 85%); }
+@media (hover: none), (pointer: coarse) { .kbd, .mk, .opt .k { display: none; } .scen-item.active { border-left-color: transparent; background: none; } }
+
+.pastebox, .howbox { border-top: 1px solid var(--line); padding-top: 14px; }
+.pastebox summary, .howbox summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.pastebox .row { margin-top: 12px; }
+.howbox .plain { margin-top: 12px; }
+.paste { flex: 1 1 220px; min-width: 0; font: inherit; font-size: .95rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+
+.laybtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.laybtn:hover { color: var(--ink); text-decoration-style: solid; }
+.layhelp { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--soft); font-size: .9rem; line-height: 1.5; }
+.facets .layhelp { grid-column: 1 / -1; margin-top: 6px; }
+.facets .facet-conf { grid-column: 1 / -1; margin: 0; font-size: .85rem; color: var(--muted); }
+/* Trade-off points under each conflict (v7.16) */
+.cf-pts { font-size: .8rem; color: var(--muted); font-family: var(--f-mono); text-align: center; }
+.lg-facet .mono { white-space: nowrap; }
+
+/* ---- results page: identity hero with the color wheel, section chips, livelier bars, one reveal on load ---- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.orb { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--c) 40%, #fff) 0 16%, var(--c) 64%); box-shadow: inset 0 -1px 2px color-mix(in srgb, #000 22%, transparent); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); grid-template-areas: "text wheel" "act wheel"; gap: 18px 28px; align-items: center; padding: 30px 28px 26px; border-radius: 16px; border: 1px solid var(--line);
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--c1) 26%, transparent), transparent 62%),
+    radial-gradient(80% 110% at 100% 100%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 60%),
+    radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--c3) 12%, transparent), transparent 70%),
+    var(--surface); }
+.hero-text { grid-area: text; display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: end; }
+.hero h1 { font-size: clamp(2.6rem, 8vw, 3.7rem); line-height: 1; letter-spacing: .01em; overflow-wrap: anywhere; }
+.hero-sub { color: var(--muted); max-width: 46ch; }
+.hero-actions { grid-area: act; display: flex; flex-direction: column; gap: 10px; align-self: start; min-width: 0; }
+.idchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.idchip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent); font-weight: 600; font-size: .92rem; }
+.idchip .orb { width: 20px; height: 20px; }
+.idchip b { font-family: var(--f-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.wheelbox { grid-area: wheel; margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; min-width: 0; }
+.wheel { display: block; width: 100%; max-width: 320px; height: auto; }
+.wheel .wg { fill: none; stroke: var(--line); stroke-width: 1; }
+.wheel .wg.edge { stroke: color-mix(in srgb, var(--muted) 50%, transparent); }
+.wheel .ws { fill: url(#wheelfill); fill-opacity: .34; stroke: var(--ink); stroke-opacity: .6; stroke-width: 1.5; stroke-linejoin: round; }
+.wheel .wheel-orb { stroke: var(--surface); stroke-width: 3; }
+.wl-score { font-family: var(--f-mono); font-size: 21px; font-weight: 500; fill: var(--ink); }
+.wl-name { font-family: var(--f-body); font-size: 13px; fill: var(--muted); letter-spacing: .04em; }
+.wheel-node:not(.on) .wl-score { fill: var(--muted); }
+.wheelbox figcaption { font-size: .74rem; color: var(--muted); text-align: center; max-width: 32ch; }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "wheel" "act"; padding: 24px 18px 20px; }
+  .wheel { max-width: 270px; }
+}
+
+.secnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 8px; margin-block: -10px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.secnav::-webkit-scrollbar { display: none; }
+.secbtn { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: .82rem; transition: color .15s, border-color .15s; }
+.secbtn:hover { color: var(--ink); }
+.secbtn.on { color: var(--ink); border-color: var(--ink); }
+.secbtn:focus-visible, .ledgerbox > summary:focus-visible { outline: 2px solid var(--u); outline-offset: 2px; }
+.card[id] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
+
+.summary p:first-of-type { font-family: var(--f-display); font-size: 1.28rem; line-height: 1.45; }
+
+.bar-row, .axis, .shadow-row { grid-template-columns: 88px 1fr 86px; }
+.bar-row { padding: 8px 6px; margin-inline: -6px; transition: background-color .15s; }
+.bar-row:hover { background: color-mix(in srgb, var(--c) 7%, transparent); }
+.bar-row .name { display: inline-flex; align-items: center; gap: 8px; }
+.bar-track { height: 16px; border-radius: 999px; }
+.bar-fill { border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 62%, var(--surface)), var(--c)); transform-origin: left center; }
+.bar-row.below .bar-fill { opacity: .5; }
+.shadow-fill { border-radius: 999px; transform-origin: left center; }
+.shadow-row .name { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 520px) { .shadow-row .name { font-size: .9rem; gap: 6px; } .shadow-row .name .orb { width: 12px; height: 12px; } }
+.bar-score small.band { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--ink); font-size: .7rem; }
+.facets { margin-left: 100px; }
+@media (max-width: 520px) {
+  .bar-row, .axis, .shadow-row { grid-template-columns: 74px 1fr 70px; gap: 8px; }
+  .bar-row .name { font-size: .9rem; gap: 6px; }
+  .bar-row .name .orb { width: 12px; height: 12px; }
+  .facets { margin-left: 0; }
+}
+
+.chg-head h3 .orb { width: 16px; height: 16px; }
+.card .chg { border-top: 0; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, var(--surface)); }
+.card .chg.is-steady { background: none; padding-block: 2px; }
+.chg-tag { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); }
+.chg.is-steady .chg-tag { background: var(--soft); color: var(--muted); }
+.steps li.start { background: color-mix(in srgb, var(--c) 13%, var(--surface)); border-radius: 8px; padding: 8px 10px; margin-inline: -10px; }
+
+.layermap td.top { box-shadow: inset 0 0 0 2px var(--c); }
+.layermap td.top b { font-weight: 700; }
+
+.ledgerbox > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; border-radius: 6px; }
+.ledgerbox > summary::-webkit-details-marker { display: none; }
+.ledgerbox > summary > span:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ledgerbox > summary .lede { display: block; }
+.sumhint { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; color: var(--ink); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+.sumhint::after { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.ledgerbox[open] .sumhint::after { transform: translateY(1px) rotate(-135deg); }
+.ledgerbox > summary:hover .sumhint { border-color: var(--ink); }
+.ledgerbody { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
+
+@keyframes barIn { from { transform: scaleX(0); } }
+@keyframes wheelIn { from { transform: scale(.06); } }
+@keyframes pop { 0% { transform: scale(.35); } 70% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes nudge { from { transform: translateY(6px) scale(.96); } }
+.reveal .bar-fill, .reveal .shadow-fill { animation: barIn .9s cubic-bezier(.2, .75, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 250ms); }
+.reveal .wheel-shape { transform-box: view-box; transform-origin: 0px 0px; animation: wheelIn 1.1s cubic-bezier(.2, .75, .2, 1) both .15s; }
+.reveal .wheel-orb { transform-box: fill-box; transform-origin: center; animation: pop .55s ease-out both; animation-delay: calc(var(--i, 0) * 80ms + 200ms); }
+.reveal .idchip { animation: nudge .5s ease-out both; animation-delay: calc(var(--i, 0) * 120ms + 450ms); }
+@media (prefers-reduced-motion: reduce) { .reveal * { animation: none !important; } }
+
+/* ---- stained glass: the rose window, the growth lancets, the shadow panel ---- */
+:root { --lead: #2a2632; --glass: #e2e6ed; --pane: #d5dbe5; --unlit: .5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lead: #07080b; --glass: #2f343f; --pane: #2f343f; --unlit: .62; } }
+:root[data-theme="dark"] { --lead: #07080b; --glass: #2f343f; --pane: #2f343f; --unlit: .62; }
+
+.winbox { position: relative; width: 100%; max-width: 360px; }
+.winbox canvas.glass { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.winbox .wheel { position: relative; max-width: none; }
+
+.grow { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 8px 22px; align-items: center; }
+.lancets { display: block; width: 100%; height: auto; overflow: visible; }
+.mt { stroke: var(--lead); stroke-width: 1.1; stroke-linejoin: round; }
+.mt-pale { fill: color-mix(in srgb, var(--c) 38%, var(--hi, #fff)); }
+.mt-light { fill: color-mix(in srgb, var(--c) 68%, var(--hi, #fff)); }
+.mt-base { fill: var(--c); }
+.mt-dark { fill: color-mix(in srgb, var(--c) 72%, #000); }
+.mt-deep { fill: color-mix(in srgb, var(--c) 50%, #000); }
+.ln-dim { fill: var(--lead); opacity: calc(var(--unlit) - .1); }
+.ln-r0 { stop-color: var(--c); stop-opacity: .5; }
+.ln-r1 { stop-color: var(--c); stop-opacity: 0; }
+.ln-shine { fill: #fff; opacity: .13; }
+.ln-bar { stroke: var(--lead); stroke-width: 1.6; opacity: .8; }
+.ln-quarry { fill: none; stroke: var(--lead); stroke-width: .8; opacity: .26; }
+.ln-lead { fill: none; stroke: var(--lead); stroke-width: 3; stroke-linejoin: round; }
+.ln-glow { fill: none; stroke: var(--c); stroke-width: 9; stroke-linejoin: round; opacity: .32; }
+.ln-name { font-family: var(--f-body); font-size: 9.5px; font-weight: 600; fill: var(--muted); }
+.ln-name.on { fill: var(--ink); }
+.ln-score { font-family: var(--f-mono); font-size: 12px; font-weight: 500; fill: var(--ink); }
+
+.shhead { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 12px 26px; align-items: center; }
+.shfigbox { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.shfig { display: block; width: 100%; height: auto; }
+.shfigbox figcaption { font-size: .74rem; color: var(--muted); text-align: center; max-width: 30ch; }
+.shp-bg { fill: var(--pane); }
+.shp-quarry { fill: none; stroke: var(--lead); stroke-width: 1; opacity: .3; }
+.shp-ground { fill: color-mix(in srgb, var(--c) 38%, var(--pane)); }
+.shp-lead { stroke: var(--lead); stroke-width: 2.2; }
+.shp-frame { fill: none; stroke: var(--lead); stroke-width: 5; stroke-linejoin: round; }
+.shfig .limb-lead { fill: none; stroke: var(--lead); stroke-width: 10.5; stroke-linecap: round; stroke-linejoin: round; }
+.shfig .limb { fill: none; stroke: color-mix(in srgb, var(--c) 80%, #fff); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.shfig .fold { fill: none; stroke: var(--lead); stroke-width: 1.5; stroke-linecap: round; }
+.shfig .body { fill: var(--c); stroke: var(--lead); stroke-width: 2.4; stroke-linejoin: round; }
+.shfig .sh-them .limb { stroke: color-mix(in srgb, var(--c) 52%, var(--lead)); }
+.shfig .sh-them .body { fill: color-mix(in srgb, var(--c) 42%, var(--lead)); }
+.shfig .hug .body { stroke-width: 1.8; }
+.shfig .hug .fold { stroke-width: 1.1; }
+.shfig .hug .limb-lead { stroke-width: 8; }
+.shfig .hug .limb { stroke-width: 4.6; }
+
+@media (max-width: 640px) {
+  .shhead { grid-template-columns: minmax(0, 1fr); }
+  .shfigbox { justify-self: center; width: min(100%, 250px); }
+  .winbox { max-width: 270px; }
+}
+@media (max-width: 520px) {
+  .grow { grid-template-columns: minmax(0, 1fr); }
+  .grow .lancets { justify-self: center; width: 116px; }
+}
+
+
+/* v7.19: hover over (or tap) a number on the results page to see what it means */
+.tipbox { position: fixed; z-index: 60; left: 0; top: 0; max-width: min(320px, calc(100vw - 16px)); padding: 8px 11px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 400 .8rem/1.45 var(--f-body); letter-spacing: normal; text-transform: none; text-align: left; box-shadow: 0 6px 22px rgba(0, 0, 0, .22); pointer-events: none; }
+.tipbox[hidden] { display: none; }
+[data-tip] { cursor: help; }
+button [data-tip], summary [data-tip] { cursor: inherit; }
+.tipnum { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
+/* v7.33: blurbs on the first page (Damon, 2026-11-30) */
+.blurbs { margin: 4px 0 0; padding-left: 14px; border-left: 3px solid var(--line); display: flex; flex-direction: column; gap: 6px; max-width: 62ch; }
+.blurbs blockquote { margin: 0; font-style: italic; color: var(--ink); }
+.blurbs cite { font-style: normal; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+/* v7.24: About box, privacy line and results footer for public release */
+.aboutbox { border-top: 1px solid var(--line); padding-top: 14px; }
+.aboutbox summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.aboutbody { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; max-width: 62ch; }
+.aboutbody a, .foot a { color: var(--ink); text-underline-offset: 3px; }
+.aboutbody .sig { color: var(--muted); }
+.privacy { font-size: .85rem; color: var(--muted); }
+.foot { display: flex; flex-direction: column; gap: 8px; font-size: .85rem; color: var(--muted); padding: 4px 2px 0; }
+.foot .row { gap: 6px 16px; }
+@media (max-width: 520px) { .summary p:first-of-type { font-size: 1.12rem; } }
+@media (max-width: 400px) { .mini .opt { font-size: .62rem; padding: 8px 2px; } .card { padding: 16px; } }
+/* v7.20: on a question still unanswered from an earlier version of the quiz */
+.gapnote { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: .88rem; line-height: 1.45; }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  const COLORS = [
+    { k: 'W', name: 'White', css: 'var(--w)' },
+    { k: 'U', name: 'Blue', css: 'var(--u)' },
+    { k: 'B', name: 'Black', css: 'var(--b)' },
+    { k: 'R', name: 'Red', css: 'var(--r)' },
+    { k: 'G', name: 'Green', css: 'var(--g)' },
+  ];
+  const CBY = Object.fromEntries(COLORS.map(c => [c.k, c]));
+  const ENEMIES = { W: ['B', 'R'], U: ['R', 'G'], B: ['W', 'G'], R: ['W', 'U'], G: ['U', 'B'] };
+
+  // Each color is a container for a cluster of virtues, a set of motives, and strategies for acting on them.
+  // Mapping rule: what you admire and pay a price for = Virtue; what satisfies you = Motive; how you act and decide = Strategy.
+  const LAYERS = ['Virtue', 'Motive', 'Strategy'];
+  const LAYER_DESC = {
+    W: { Virtue: 'Fairness, integrity, restraint', Motive: 'Peace and the common good', Strategy: 'Rules, structure, coordination' },
+    U: { Virtue: 'Honesty, curiosity, self-criticism', Motive: 'Perfection and understanding', Strategy: 'Study, planning, careful thought' },
+    B: { Virtue: 'Self-reliance, will to power, paying the price', Motive: 'Satisfaction, power, status', Strategy: 'Leverage, opportunity, self-interest' },
+    R: { Virtue: 'Courage, authenticity, passion', Motive: 'Freedom and aliveness', Strategy: 'Action, impulse, following feeling' },
+    G: { Virtue: 'Acceptance, patience, humility', Motive: 'Harmony and belonging', Strategy: 'Attunement, working with what already works, letting things grow' },
+  };
+  const LAYER_HELP = {
+    Virtue: "Virtues are what you admire and will pay a price for: the qualities you'd stand up for even when they cost you. They come from the true-strength questions, your stories of things you've done, the statements that cost you something, and the reasons you gave on the virtue flavor screens.",
+    Motive: "Motives are what drive and satisfy you: the outcomes and feelings you're after. They come from the joy statements and the statements about what you want out of life.",
+    Strategy: "Strategies are how you act and decide: your go-to ways of getting what you want. They come from the guiding questions, your habits, the scenarios, and the strategy flavor screens: how you win people over, how you handle being wronged, and your reasons for being dishonest.",
+  };
+  const WEIGHT = { value: 1, feeling: 1, strength: 1, question: 1, costly: 2, behavior: 2, story: 2, scenario: 1.5, flavor: 1.5 };
+  const TYPE_LABEL = { value: 'Value', feeling: 'Feeling', strength: 'Strength', question: 'Guiding question', costly: 'Costly', behavior: 'Behavior', story: 'Story', scenario: 'Scenario', flavor: 'Virtue flavor' };
+  // Options are stored by position; vals says what each position counts as. A negative value lowers the color.
+  const SCALES = {
+    a: { labels: ['That seems bad', 'Not me', 'Slightly', 'Somewhat', 'Strongly', 'Core to me'], vals: [-1, 0, 1, 2, 3, 4], hint: 'How true is this of you?' },
+    f: { labels: ['That seems bad', 'Never', 'Rarely', 'Sometimes', 'Often', 'Habitually'], vals: [-1, 0, 1, 2, 3, 4], hint: 'How often?' },
+    s: { labels: ['That seems bad', 'Nothing like this', 'Something close', 'Sometimes', 'Many times'], vals: [-1, 0, 1, 2, 3], hint: 'Has this happened to you?' },
+    l: { labels: ['Very unlikely', 'Unlikely', 'Maybe', 'Likely', 'Very likely'], vals: [0, 1, 2, 3, 4], hint: 'How likely?' },
+    r: { labels: ["That's a bad reason", 'Not my reason', 'Partly', 'Often my reason', 'Mostly my reason'], vals: [-1, 0, 1, 2, 3], hint: 'How much is this your reason?' },
+    sf: { labels: ['Never', 'Rarely', 'Sometimes', 'Often', 'Habitually'], vals: [0, 1, 2, 3, 4], hint: 'How often?' },
+    fb: { labels: ["I don't remember / Never", 'Once', 'More than once', 'Often', 'Often, from several people'], vals: [0, 1, 2, 3, 4], hint: 'Has anyone close to you said this?' },
+    sr: { labels: ['Nothing like this', 'Something close', 'Sometimes', 'Many times'], vals: [0, 1, 2, 3], hint: 'Has this happened to you?' },
+    rd: { labels: ['Never my reason', 'Rarely', 'Sometimes', 'Usually', 'Often'], vals: [0, 1, 2, 3, 4], hint: 'How often is this the reason?' },
+    // Strategy flavors that ask how you go about something
+    sm: { labels: ['Never', 'Rarely', 'Sometimes', 'Often', 'Almost always'], vals: [0, 1, 2, 3, 4], hint: 'How often do you do this?' },
+    // "How much does true strength flow from…" questions
+    h: { labels: ['That seems bad', 'Not at all', 'A little', 'Somewhat', 'A lot', 'More than anything'], vals: [-1, 0, 1, 2, 3, 4], hint: 'In your view, how much?' },
+    // The commitments item: its top answer says why a White person keeps the commitment
+    ac: { labels: ['That seems bad', 'Not me', 'Slightly', 'Somewhat', 'Strongly', 'Breaking your commitment always has a cost.'], vals: [-1, 0, 1, 2, 3, 4], hint: 'How true is this of you?' },
+  };
+  const maxOf = k => Math.max(...SCALES[k].vals);
+  const NEAR = 5, FLOOR = 45, GOLD_AT = 50, ELDRAZI = 35, FLAG_AT = 70;
+
+  // [layer, type, reverse, scale, text, source]  source 'D' = written by Damon
+  const RAW = {
+    W: [
+      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from the ability to coordinate with others?', 'D'],
+      ['Virtue', 'story', 0, 's', "There's at least one relationship I've permanently damaged because I wouldn't let some unfairness to others slide. Looking back, I'd do it again.", 'D'],
+      ['Virtue', 'costly', 0, 'ac', "I keep commitments I've come to regret, even when backing out would cost me nothing."],
+      ['Virtue', 'costly', 0, 'a', "I keep up family or community traditions even when they're inconvenient."],
+      ['Virtue', 'value', 1, 'a', 'If I can get away with bending a rule that seems unfair to me, I will.'],
+      ['Motive', 'feeling', 0, 'a', 'I feel joy/fulfillment from working with others toward the common good.', 'D'],
+      ['Motive', 'value', 0, 'a', 'Everyone should follow the same laws and codes of conduct, including the people I like.'],
+      ['Motive', 'value', 0, 'a', 'What I want most is a world where people can count on each other.'],
+      // Counts toward Red (freedom), not against White. Kept in this slot so its id stays W9 and older codes still read.
+      ['Motive', 'value', 0, 'a', "I'd rather handle my own life without other people getting involved.", '', 'R'],
+      ['Strategy', 'question', 0, 'a', 'When I face a hard choice, the question I ask most is "What is the right thing to do?"'],
+      ['Strategy', 'behavior', 0, 'f', "When a group you're in keeps hitting the same problem, how often do you propose a rule, process or agreement to fix it?"],
+      ['Strategy', 'value', 1, 'a', "If a rule seems pointless to me, I don't feel bound by it."],
+      // Split from "handle my own life and let other people handle theirs" (v7). Added last so older saved answers keep their ids.
+      ['Motive', 'value', 1, 'a', "I'd rather let other people handle their own lives than get involved."],
+      // v7.16 (Damon, 2026-11-13, balance check): a deed for White's Motive layer, which was all attitudes.
+      ['Motive', 'behavior', 0, 'f', 'How often do you give your own time to help run a group or community you belong to, like organizing, volunteering or serving on a committee?'],
+    ],
+    U: [
+      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from relentlessly testing what we believe and why?', 'D'],
+      ['Virtue', 'story', 0, 's', "I've said something I knew would make a relationship or situation harder for me because the alternative was letting something false go uncorrected.", 'D'],
+      ['Virtue', 'value', 1, 'a', "I don't mind believing something comforting, even if it might not be quite true."],
+      ['Motive', 'feeling', 0, 'a', "I feel joy/fascination from putting the pieces of a puzzle together, or seeking that 'click' feeling of deep understanding.", 'D'],
+      ['Motive', 'value', 0, 'a', "There's almost always a better version of anything, including me."],
+      ['Motive', 'value', 0, 'a', 'Understanding how something works is satisfying even if it has no practical use.'],
+      ['Motive', 'value', 1, 'a', 'Once an email, a recipe or a plan does its job, I stop thinking about how it could be better.'],
+      ['Strategy', 'question', 0, 'a', 'When I face a hard choice, the question I ask most is "What makes the most sense?"'],
+      ['Strategy', 'costly', 0, 'a', "I'll delay a decision I care about for weeks to get it right, even when the waiting is stressful."],
+      ['Strategy', 'behavior', 0, 'f', 'Before a big decision, how often do you make a plan or weigh the pros and cons?'],
+      ['Strategy', 'behavior', 0, 'f', 'How often do you go back to something you finished to make it better?'],
+      ['Strategy', 'value', 1, 'a', "I'd rather start and figure it out as I go than plan ahead."],
+      // v7.16 (Damon, 2026-11-13, balance check): a deed for Blue's Motive layer, which was all attitudes.
+      ['Motive', 'behavior', 0, 'f', 'How often do you spend free time learning how something works, just to understand it?'],
+    ],
+    B: [
+      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from knowing what you want and being willing to pay the price to get it?', 'D'],
+      // v7.23 (Damon, 2026-11-14): warmer Black wording, closer to Catherine (Wuthering Heights) and Killua (Hunter x Hunter).
+      ['Virtue', 'story', 0, 's', "I've ended a relationship of some kind while it was still functional because it was holding me back from the life I deserve. I was willing to be judged for cutting it when it made sense to me to.", 'D'],
+      ['Virtue', 'value', 1, 'a', 'I often hold back from asking for what I want because it feels selfish.'],
+      ['Motive', 'feeling', 0, 'a', 'I feel joy/triumph from proving myself, and achieving my ambitions.', 'D'],
+      ['Motive', 'value', 0, 'a', 'Being recognized as one of the best at what I do matters a lot to me.'],
+      ['Motive', 'value', 0, 'a', 'I want enough power or influence that people have to take me into account.'],
+      ['Motive', 'costly', 0, 'a', "I'd give up most of my free time for years to get somewhere I really want to be."],
+      ['Motive', 'value', 1, 'a', "I'm content with what I have and don't need more."],
+      // v7.23: warmer Black wording (Damon). B9 was Sabien's "What is best for me?"
+      ['Strategy', 'question', 0, 'a', 'When I face a hard choice, the question I ask most is "What do I want here, and what will it take to get it?"'],
+      // v7.29 (Damon, 2026-11-28): B10 no longer assumes asking feels uncomfortable.
+      ['Strategy', 'costly', 0, 'a', "When I want something, like a raise or a favor, I ask for it rather than wait for someone to hand it to me."],
+      ['Strategy', 'behavior', 0, 'f', 'How often do you use what you have going for you, like skills, contacts or timing, to get a better deal for yourself?'],
+      ['Strategy', 'value', 0, 'a', 'Most moral rules are tools, and I follow the ones that work.'],
+      ['Strategy', 'value', 1, 'a', 'I avoid negotiating because pushing for more feels pushy.'],
+    ],
+    R: [
+      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from following your passions, even when others disapprove?', 'D'],
+      ['Virtue', 'story', 0, 's', "I've made some decision that cost me a lot based on a strong feeling that I couldn't fully justify at the time and still can't. I'm still glad I did.", 'D'],
+      ['Virtue', 'value', 1, 'a', 'I often hide what I really feel so that things go smoothly.'],
+      // v7.17 (Damon, 2026-11-13): R4 used to end "and seeing others do the same". That half is now R13, at the end.
+      ['Motive', 'feeling', 0, 'a', 'I feel joy/excitement from letting my emotions run free.', 'D'],
+      ['Motive', 'value', 0, 'a', "A life without strong feelings wouldn't be worth much."],
+      // v7.28 (Damon, 2026-11-28): R6 now also counts people who turned the stable thing down.
+      ['Motive', 'costly', 0, 'a', "I've walked away from, or turned down, something good and stable because it felt like a cage."],
+      ['Motive', 'value', 1, 'a', "I'm happy to go along with whatever plan the group lands on."],
+      ['Strategy', 'question', 0, 'a', 'When I face a hard choice, the question I ask most is "What do I actually feel like doing?"'],
+      ['Strategy', 'behavior', 0, 'f', 'In the past year, how often have you changed plans on the day because something better came up?'],
+      ['Strategy', 'costly', 0, 'a', "I'll jump at something exciting on short notice, even when it costs me money or sleep."],
+      ['Strategy', 'value', 1, 'a', 'I usually keep my feelings out of my decisions.'],
+      // R12, retired in v7.16 (see RETIRED). It stays so older codes that answered it still score as before.
+      ['Strategy', 'value', 1, 'a', "I like to know what's happening well in advance."],
+      // R13 (v7.17, Damon, 2026-11-13): the second half of R4. New at the end of v11 codes.
+      ['Motive', 'feeling', 0, 'a', 'I feel joy/excitement from seeing others let their emotions run free.', 'D'],
+    ],
+    G: [
+      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from being willing to accept what is, and moving with it rather than against it?', 'D'],
+      // v7.28 (Damon, 2026-11-28): G2 no longer assumes an earlier attempt to change them.
+      ['Virtue', 'story', 0, 's', "Someone close to me has a habit or trait that frustrates me, and I've let them be who they are rather than pushing them to change it.", 'D'],
+      // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
+      ['Virtue', 'value', 0, 'a', "Destroying something that has survived for centuries, like an ancient tree, feels wrong to me even when I can't say who it would hurt."],
+      ['Virtue', 'value', 0, 'a', 'Some things have to die or lose so that other things can grow, and I can accept that.'],
+      ['Virtue', 'value', 1, 'a', 'I get impatient with things that develop slowly.'],
+      ['Motive', 'feeling', 0, 'a', 'I feel joy/contentment from experiencing the world as it is, and living in harmony with its natural rhythms.', 'D'],
+      ['Motive', 'value', 0, 'a', "I feel most like myself when I'm part of something larger than me."],
+      ['Motive', 'value', 0, 'a', "I take real joy in things being their own way, even when it isn't how I would have made them."],
+      ['Motive', 'costly', 0, 'a', "I'd turn down a better opportunity far away to stay close to my people and my place."],
+      ['Motive', 'behavior', 0, 'f', 'How often do you make time for shared rituals, like holidays, family meals, or community gatherings, that connect you to your people?'],
+      ['Motive', 'value', 1, 'a', "I don't feel especially tied to any place or community."],
+      ['Strategy', 'question', 0, 'a', 'When I face a hard choice, the question I ask most is "What\'s already working here, and how do I work with it?"'],
+      // G13 and G15 were retired in v7.16 (see RETIRED). G16 replaces G15 as Green Strategy's reversed statement.
+      ['Strategy', 'value', 0, 'a', "I'd rather get a feel for how a person, place or situation already works and fit myself to it than make it fit me."],
+      ['Strategy', 'value', 0, 'a', "If something has lasted a long time, it's probably doing something that works, even if I can't see what."],
+      ['Strategy', 'value', 1, 'a', "I'd trust a well-designed new system over one that has simply lasted a long time."],
+      ['Strategy', 'value', 1, 'a', "When a place, a group or a situation doesn't suit me, my first move is to change it rather than adjust myself."],
+    ],
+  };
+  // Virtue flavors: a virtue many colors share, with each color's reason for it. Each reason is rated on its own and feeds that color's Virtue layer.
+  // Strategy flavors (layer 'Strategy'): something everyone has to do or deal with, with each color's way of doing it or reason for it.
+  // They feed the Strategy layer and have their own results section.
+  const FLAVORS = [
+    { v: 'Pragmatism', stem: "When I'm being pragmatic, it's usually because…", o: {
+      W: 'compromise keeps the things we all depend on working, even if nobody gets everything they want.',
+      U: "I've looked at what actually works, and I go with the evidence.",
+      B: "results are what count, and I'll do the unglamorous or unpopular thing that gets them.",
+      R: 'no rule or plan should stop me from doing what obviously needs doing.',
+      G: 'what survives is what works, and everything else is built on top of that.' } },
+    { v: 'Courage', stem: 'When I have acted bravely, it was usually because…', o: {
+      W: 'something wrong was happening and someone had to stand up to it.',
+      U: 'the truth needed saying, even though nobody wanted to hear it.',
+      B: 'the risk was worth what I stood to gain.',
+      R: 'I refused to let fear decide for me.',
+      G: "I had to face something I couldn't change, and I accepted that." } },
+    { v: 'Honesty', stem: "When I'm honest even though it's hard, it's usually because…", o: {
+      W: 'lying would be wrong. (Obviously.)',
+      U: "I can't stand letting a false belief stand.",
+      B: 'a reputation for straight dealing is worth more to me than the lie.',
+      R: 'hiding what I really think feels like betraying myself.',
+      G: 'pretending things are other than they are never ends well.' } },
+    { v: 'Dishonesty', layer: 'Strategy', scale: 'rd', stem: "When I'm dishonest, it's usually because…", o: {
+      W: "the truth would hurt someone who doesn't deserve it, and protecting them matters more.",
+      U: "the full truth would mislead people who don't have the context to understand it.",
+      // v7.23: warmer Black wording (Damon).
+      B: "I don't owe the whole truth to people who'd use it against me.",
+      R: 'I got carried away in the moment and said what felt true instead of what was.',
+      G: 'some things are better left unsaid, and the truth would upset a balance that works.' } },
+    { v: 'Loyalty', stem: "When I stay loyal to someone through a hard time, it's usually because…", o: {
+      W: 'I made a commitment, and commitments matter.',
+      U: 'I trust my judgment of them more than one bad stretch.',
+      // v7.23: warmer Black wording (Damon).
+      B: 'I chose them, and I look after my own.',
+      R: "I love them, and that isn't something I can switch off.",
+      G: "they're part of my life the way family is, and you don't walk away from that." } },
+    { v: 'Patience', stem: "When I'm patient with something slow, it's usually because…", o: {
+      W: 'rushing would let down the people relying on it being done right.',
+      U: 'I want to get it exactly right, and that takes as long as it takes.',
+      B: "I'm playing a long game, and waiting now puts me in a stronger position later.",
+      R: 'what I am waiting for excites me enough to make the wait worth it.',
+      G: 'things grow at their own pace, and forcing them often breaks them.' } },
+    // Added in v7.11 (late): their answers go at the end of the share code, so older codes still read.
+    { v: 'Winning people over', layer: 'Strategy', scale: 'sm', late: true, stem: 'When I need to win someone over, I…', o: {
+      W: "appeal to what's fair, or to what we already agreed.",
+      U: 'walk them through the evidence and my reasoning.',
+      B: "show them what's in it for them.",
+      R: "let my passion do the work: when I'm fired up, people tend to catch it.",
+      G: 'plant the idea and give it time to grow on them.' } },
+    { v: 'Being wronged', layer: 'Strategy', scale: 'sm', late: true, stem: 'When someone wrongs me, I…', o: {
+      W: 'hold them to account, the same as I would anyone else.',
+      U: "work out why it happened, so it can't happen again.",
+      // v7.23: warmer Black wording (Damon).
+      B: "make sure they know they can't do that to me.",
+      R: 'let them know exactly how I feel, right then.',
+      G: 'accept that this is who they are, and adjust what I expect from them.' } },
+  ];
+  // Scenario options are all Strategy: they ask what you would do.
+  const SCENARIOS = [
+    { prompt: 'A friend asks you to help them get out of a contract early. Both sides signed it in good faith. How likely are you to do each of these?', o: {
+      W: 'Remind them they signed it, and help them honor the contract.',
+      U: 'Read the contract closely to look for clauses that could let them out.',
+      B: 'Help them negotiate hard, using whatever leverage they have.',
+      R: 'Tell them to just break it and deal with the fallout later.',
+      G: 'Ask whether this is really the right time to leave, or if they can learn to bear with the situation a bit longer.' } },
+    { prompt: "Your team's project is going badly and the deadline is next week. How likely are you to do each of these?", o: {
+      W: 'Get everyone together, split the work fairly, and make sure no one is left carrying it alone.',
+      U: 'Rethink the approach from scratch, since a better design might save it.',
+      // v7.23: warmer Black wording (Damon).
+      B: 'Make sure your own part is excellent and visible, so you come out of it stronger either way.',
+      R: 'Pull an all-nighter on adrenaline and see what you can make happen.',
+      // v7.17: was "Protect the team so it's still working well after this deadline, even if this one slips" (Damon: vague about what it protects).
+      G: 'Keep everyone at a pace they can sustain, even if that means missing the deadline.' } },
+  ];
+  // Enemy-color conflicts (Sabien's neutral framings). Since v7.16 (Damon, 2026-11-13) each one adds CONF_PTS to the bars,
+  // split between its two colors by the answer: Strongly 10/0, Lean 7.5/2.5, Torn 5/5. pair = [left color, right color].
+  const CONFLICTS = [
+    { id: 'C1', pair: ['W', 'B'], q: "You're offered a job that's clearly better for you, but leaving now would leave your team in real trouble for months. You would…", left: 'Stay for the team', right: 'Take the offer', gist: 'Group good vs. individual good' },
+    { id: 'C2', pair: ['B', 'G'], q: 'Your life is working well. A chance comes up to go after something much bigger, but it would mean upending a lot of what you have. You would…', left: 'Go after the bigger thing', right: 'Keep the life that works', gist: 'More vs. enough' },
+    { id: 'C3', pair: ['G', 'U'], q: 'A system you depend on works okay overall, but has real inefficiencies and downsides. Fixing them would take a disruptive overhaul. You would rather…', left: 'Keep it and work around its flaws', right: 'Overhaul it', gist: 'Equilibrium vs. optimization' },
+    { id: 'C4', pair: ['U', 'R'], q: 'When careful reasoning and a strong feeling disagree, I usually go with…', left: 'The reasoning', right: 'The feeling', gist: 'Reason vs. emotion' },
+    { id: 'C5', pair: ['R', 'W'], q: 'Rules and structures mostly feel like…', left: 'Cages that hold me back', right: 'Scaffolds that hold me up', gist: 'Cages vs. scaffolds' },
+  ];
+  const CONFLICT_SCALE = ['Strongly', 'Lean toward', "Torn, it's hard to choose", 'Lean toward', 'Strongly'];
+  const confOpt = (cf, v) => v === 2 ? CONFLICT_SCALE[2] : CONFLICT_SCALE[v] + ' ' + (v < 2 ? cf.left : cf.right).toLowerCase();
+  // Optional part 2: too much / under stress. Its own 0-100 meter per color; never changes the main bars.
+  const SHADOW = {
+    W: [['sf', 'When I\'m stressed, how often do I fall back on rules and "how things should be done," even when they clearly aren\'t helping?'],
+        ['fb', 'Within the past few years, someone close to me has told me I\'m rigid, preachy, or judgmental.'],
+        ['sr', "I've held someone to a standard so firmly that it cost me something, and I wish I'd relaxed the standard."],
+        ['a', 'I have trouble letting a wrong go, even a small one.'],
+        ['sf', "How often do I say yes to things I don't have room for, because I don't want to let anyone down?"]],
+    // v7.29 (Damon, 2026-11-28): stress item widened to cover overthinking small decisions, instead of a new item.
+    U: [['sf', "When I'm stressed, how often do I keep researching, planning or tinkering instead of acting, even on small decisions?"],
+        ['fb', "Within the past few years, someone close to me has told me I'm cold, condescending, or overthinking things."],
+        ['sr', "I've missed out on something good because I was still trying to get it right."],
+        ['a', "If something can't be measured or explained, I tend to dismiss it."],
+        ['a', 'When I notice a flaw in myself, what I feel is disgust or contempt.']],
+    B: [['sf', "When I'm stressed, how often do I start treating people as a means to an end?"],
+        ['fb', "Within the past few years, someone close to me, who wasn't just upset about not getting their way, has told me I'm selfish, manipulative, or only out for myself."],
+        ['sr', "I've burned a bridge for a short-term gain and later regretted it."],
+        ['a', "I find it hard to put effort into anything that won't pay off for me somehow."],
+        ['a', "My time and my happiness matter more than most people's, and it's fair for me to act that way."]],
+    R: [['sf', "When I'm stressed, how often do I lash out, blow up, or do something rash?"],
+        ['fb', "Within the past few years, someone close to me has told me I'm unreliable, volatile, or impossible to plan around."],
+        ['sr', "I've followed a feeling into a decision that hurt people I care about, and I wish I hadn't."],
+        ['a', 'When things get boring, I like to do something reckless just to feel something.'],
+        // v7.16 (Damon, 2026-11-13): a fifth Red item, so a single Red answer no longer moves Red's shadow 25 points.
+        ['sr', "I've dropped a commitment, a project or a person once the excitement wore off, and later wished I hadn't."]],
+    G: [['sf', "When I'm stressed, how often do I go passive and wait for things to sort themselves out?"],
+        ['fb', "Within the past few years, someone close to me has told me I'm stuck, passive, or resistant to any change."],
+        ['sr', "I've accepted something I should have fought, and I regret it."],
+        // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
+        ['a', 'What has lasted has proven itself, and usually deserves more trust than anything new.'],
+        ['sr', "I've stayed in a job, home or relationship long after it stopped being good for me, because it was safe or comfortable."],
+        ['a', 'Once things are good enough, trying to make them better mostly just stirs up trouble.']],
+  };
+  const SHADOW_DESC = {
+    W: { mode: 'Too much White hardens into rigidity and self-sacrifice: rules kept past the point of helping, judgment of anyone who bends them, and saying yes to everyone at your own expense.', counter: "Red's flexibility and Black's frankness about what people actually want." },
+    U: { mode: "Too much Blue turns into overthinking and coldness: tinkering instead of acting, dismissing whatever can't be measured, and meeting your own flaws with disgust or contempt.", counter: "Red's willingness to act on feeling, and Green's acceptance of what already is, including yourself." },
+    B: { mode: "Too much Black turns short-sighted and self-important: people become tools, bridges get burned for quick gains, and your own time and happiness start to seem worth more than anyone else's.", counter: "White's care for the group and Green's sense of being part of something larger." },
+    R: { mode: 'Too much Red turns volatile: blowups, rash choices, and no pattern anyone can rely on.', counter: "White's structure and Blue's pause to think before acting." },
+    // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
+    G: { mode: 'Too much Green turns passive and stuck: accepting what should be fought, and trusting whatever has lasted to keep working, long after it has stopped.', counter: "Blue's urge to improve things and Black's willingness to go and get what's needed." },
+  };
+  const GROWTH = {
+    W: { offer: 'White offers reliability and fairness: being someone others can build on, and helping a group become more than its members.',
+      Virtue: "Keep one small promise this week that you'd normally let slide.",
+      Motive: 'Notice one thing your community needs that nobody owns, and ask what it would take to fix it.',
+      Strategy: 'The next time a group keeps hitting the same problem, propose a simple shared rule or routine.' },
+    U: { offer: 'Blue offers clarity: seeing how things really work, and getting better on purpose instead of by accident.',
+      Virtue: 'Pick one belief you hold strongly and write down the best case against it.',
+      Motive: "Take one thing you do every week and look for the version that's 10% better.",
+      Strategy: 'Before your next real decision, write down the options and what would change your mind.' },
+    B: { offer: 'Black offers agency: knowing what you want, saying so, and being willing to go and get it.',
+      Virtue: 'Name one thing you want that you usually pretend not to want.',
+      Motive: 'Set one goal that is purely for you, and tell someone about it.',
+      Strategy: "Ask for something this week that you'd normally assume you can't have." },
+    R: { offer: 'Red offers aliveness: acting on what you feel, and being fully yourself even when it costs something.',
+      Virtue: "Say one true thing about how you feel that you'd normally smooth over.",
+      Motive: 'Notice what in your life feels like a cage, and loosen one bar.',
+      Strategy: 'Say yes to one unplanned thing this week.' },
+    G: { offer: "Green offers peace with what is: patience, belonging, and trust in things that work even though you didn't design them.",
+      Virtue: 'Pick one thing about someone close to you that you keep trying to fix, and let it be for a week.',
+      Motive: 'Spend time somewhere, or with someone, that makes you feel part of something larger.',
+      Strategy: "Before you change something that's working, spend some time watching how and why it works." },
+  };
+  // v7.30 (Damon, 2026-11-28): each step has a stretch version, shown when that layer scores STRETCH_AT or more.
+  // The GROWTH steps above are the starters. The cutoff only picks which step fits; it doesn't judge the score.
+  const STRETCH_AT = 50;
+  const STRETCH = {
+    W: { Virtue: "Notice where something in a group you belong to isn't fair, like who does the chores or who gets heard, and help even it out.",
+      Motive: 'Take on one thing your community needs that nobody owns, and set it up so it keeps running without you.',
+      Strategy: 'Take one rule or routine you helped set up, ask the people it affects whether it still serves them, and fix it or drop it if not.' },
+    U: { Virtue: "Find someone who disagrees with you about something that matters, and explain their side back to them until they say you've got it right.",
+      Motive: "Pick a skill you're already good at, find out what the best people do differently, and practice the part you've been avoiding.",
+      Strategy: "Look back at a big decision from the past year: what you expected, what happened, and what you'd change about how you decided." },
+    B: { Virtue: 'Pick one obligation you keep out of guilt rather than choice, and decide for yourself whether to keep it or drop it.',
+      Motive: 'Name the most ambitious thing you actually want, work out what it would really cost, and take the next step that costs something.',
+      Strategy: 'Go into your next negotiation knowing your walk-away point, and ask for more than you expect to get.' },
+    R: { Virtue: 'Say how you really feel at a moment when it feels scary: in a disagreement, at work, or to someone whose opinion matters to you.',
+      Motive: "Pick something you've always wanted to try just because it would feel amazing, and do it this month.",
+      Strategy: 'Spend a free day with no plan, and follow whatever catches your interest.' },
+    G: { Virtue: 'Find something about someone close to you that frustrates you, and look for what it does for them until you can appreciate it.',
+      Motive: 'Start something that takes years to pay off, like a garden, a friendship or a craft, and tend it without rushing it.',
+      Strategy: 'Pick something people have done for generations, like a recipe, a craft or a ritual, learn why it has lasted, and try it yourself.' },
+  };
+  const isStretch = sc0 => typeof sc0 === 'number' && sc0 >= STRETCH_AT;
+  const growStep = (k, L, sc0) => isStretch(sc0) ? STRETCH[k][L] : GROWTH[k][L];
+  const growKind = sc0 => isStretch(sc0) ? 'stretch' : 'starter';
+
+  // ---------- items ----------
+  const ITEMS = [];
+  COLORS.forEach(c => RAW[c.k].forEach((r, i) => ITEMS.push({ id: c.k + (i + 1), color: r[6] || c.k, facet: r[0], type: r[1], rev: !!r[2], scale: r[3], text: r[4], src: r[5] || '' })));
+  FLAVORS.forEach((f, fi) => COLORS.forEach(c => ITEMS.push({ id: 'F' + (fi + 1) + c.k, color: c.k, facet: f.layer || 'Virtue', type: 'flavor', rev: false, scale: f.scale || 'r', text: f.o[c.k], flav: fi, late: !!f.late })));
+  SCENARIOS.forEach((s, si) => COLORS.forEach(c => ITEMS.push({ id: 'S' + (si + 1) + c.k, color: c.k, facet: 'Strategy', type: 'scenario', rev: false, scale: 'l', text: s.o[c.k], scen: si })));
+  // v7.16 (Damon, 2026-11-13, from the balance check): three statements retired and three added. Retired ones are no longer
+  // asked, but stay in ITEMS so older codes that answered them score exactly as before. New ones go at the end of v10 codes.
+  const RETIRED = new Set(['R12', 'G13', 'G15']), NEW10 = new Set(['W14', 'U13', 'G16']);
+  // v7.17 (Damon, 2026-11-13): R4 split in two. Its second half, R13, goes at the end of v11 codes.
+  const NEW11 = new Set(['R13']);
+  ITEMS.forEach(it => { if (RETIRED.has(it.id)) it.retired = true; if (NEW10.has(it.id)) it.v10 = true; if (NEW11.has(it.id)) it.v11 = true; });
+  // The two cost questions ("has too little / too much of these cost you something real?") were dropped on 2026-11-12
+  // (Damon) once they no longer steered anything. Their 10 answers sit inside v6 to v8 share codes, so the keys stay for decoding.
+  const OLD_COST_KEYS = ['L', 'M'].flatMap(p => COLORS.map(c => p + c.k));
+  // Ways to grow: every color gets its growth steps, whatever its score or the cost answers (Damon, 2026-11-12: the point
+  // is to improve all your virtues; a lot of shadow is a separate issue, shown under Shadow). The steps are fixed per color
+  // and layer (GROWTH); the highlighted one is the color's lowest layer.
+  const lowestLayer = fs => fs.reduce((m, f) => f.score < m.score ? f : m, fs[0]).name;
+  const typeLabel = it => it.type === 'flavor' && it.facet === 'Strategy' ? 'Strategy flavor' : TYPE_LABEL[it.type];
+  // Flavor screens answered in a result, virtue or strategy ones. A result from an older code lacks the screens added later.
+  const flavRows = (a, strat) => FLAVORS.map((f, fi) => [f, fi]).filter(([f, fi]) => (f.layer === 'Strategy') === strat && COLORS.every(c => typeof a['F' + (fi + 1) + c.k] === 'number'));
+  const SHITEMS = [];
+  COLORS.forEach(c => SHADOW[c.k].forEach((r, i) => SHITEMS.push({ id: 'X' + c.k + (i + 1), color: c.k, scale: r[0], text: r[1] })));
+  const BY_ID = Object.fromEntries(ITEMS.concat(SHITEMS).map(it => [it.id, it]));
+  // Shadow items added in v7.16 go at the end of a code's shadow digits, so older codes keep their places.
+  const SH_LATE = ['XR5'];
+
+  const RAW_SH_EXTRA = k => SHADOW[k].slice(4).map((r, i) => 'X' + k + (i + 5));
+  // ---------- screens ----------
+  const SCREENS = [];
+  const order = [];
+  // Spread each color's statements evenly across the quiz, even when colors have different counts.
+  COLORS.forEach((c, ci) => { const ids = RAW[c.k].map((r, i) => c.k + (i + 1)).filter(id => !RETIRED.has(id)); ids.forEach((id, i) => order.push({ id, key: (i + 0.5) / ids.length, ci: (ci + i * 2) % 5 })); });
+  order.sort((a, b) => a.key - b.key || a.ci - b.ci);
+  order.forEach((o, n) => { order[n] = o.id; });
+  const INSERT = { 6: [{ kind: 'conf', ci: 0 }], 11: [{ kind: 'multi', g: 'flav', i: 0 }], 17: [{ kind: 'multi', g: 'scen', i: 0 }], 22: [{ kind: 'conf', ci: 1 }],
+    27: [{ kind: 'multi', g: 'flav', i: 1 }], 33: [{ kind: 'conf', ci: 2 }], 38: [{ kind: 'multi', g: 'flav', i: 2 }], 42: [{ kind: 'multi', g: 'flav', i: 3 }], 44: [{ kind: 'multi', g: 'scen', i: 1 }],
+    48: [{ kind: 'conf', ci: 3 }], 52: [{ kind: 'multi', g: 'flav', i: 4 }], 56: [{ kind: 'conf', ci: 4 }], 59: [{ kind: 'multi', g: 'flav', i: 5 }],
+    14: [{ kind: 'multi', g: 'flav', i: 6 }], 63: [{ kind: 'multi', g: 'flav', i: 7 }] };
+  // The 20 shadow items are part of the main quiz, spread evenly between the statements. Kind rotates with k % 4 and color with k % 5, so each pair appears once.
+  const SH_SEQ = [];
+  for (let k = 0; k < 20; k++) SH_SEQ.push('X' + COLORS[k % 5].k + (k % 4 + 1));
+  // Extra items slot in between, so no color's shadow questions bunch up. Green's two (v7.13) go at 8 and 16.
+  COLORS.forEach(c => RAW_SH_EXTRA(c.k).filter(id => !SH_LATE.includes(id)).forEach((id, j) => SH_SEQ.splice(Math.min(SH_SEQ.length, c.k === 'G' ? 8 + 8 * j : 4 + 8 * COLORS.indexOf(c) + j), 0, id)));
+  // Red's fifth (v7.16) goes between Blue's last two, about halfway between Red's second and third.
+  SH_SEQ.splice(SH_SEQ.indexOf('XU4'), 0, 'XR5');
+  const SHAT = {};
+  SH_SEQ.forEach((id, k) => { const at = Math.floor((k + 0.5) * order.length / SH_SEQ.length); (SHAT[at] = SHAT[at] || []).push({ kind: 'item', id }); });
+  order.forEach((id, n) => { SCREENS.push({ kind: 'item', id }); (SHAT[n] || []).forEach(x => SCREENS.push(x)); (INSERT[n] || []).forEach(x => SCREENS.push(x)); });
+  // Stand-alone shadow run, only for answers saved before the shadow items joined the main quiz.
+  const SHSCREENS = [];
+  SH_SEQ.forEach(id => SHSCREENS.push({ kind: 'item', id }));
+  // Flavor screens in the order they appear, for "Flavor 2 of 5" and "Strategy 1 of 3".
+  const FLAV_SEQ = SCREENS.filter(x => x.g === 'flav').map(x => x.i);
+  // Answers added after v7 go at the end, so the digits of older codes keep their places.
+  const LATE = new Set(ITEMS.filter(it => it.late).map(it => it.id));
+  // v9 codes (v7.15) hold every statement up to then, retired ones included. v10 codes (v7.16) drop the retired ones and
+  // add the new ones at the end.
+  const OLD_MAIN = ITEMS.filter(it => !it.late && !it.v10 && !it.v11).map(it => it.id);
+  const V9_KEYS = OLD_MAIN.concat(CONFLICTS.map(c => c.id), [...LATE]);
+  const V10_KEYS = V9_KEYS.filter(k => !RETIRED.has(k)).concat([...NEW10]);
+  // v11 codes (v7.17) add R13 at the end.
+  const MAINKEYS = V10_KEYS.concat([...NEW11]);
+  const V8_KEYS = OLD_MAIN.concat(CONFLICTS.map(c => c.id), OLD_COST_KEYS, [...LATE]);
+  const SH_OLD = COLORS.flatMap(c => [1, 2, 3, 4].map(i => 'X' + c.k + i));
+  const SHKEYS = SH_OLD.concat(SHITEMS.map(it => it.id).filter(id => !SH_OLD.includes(id) && !SH_LATE.includes(id)), SH_LATE);
+  // Shadow digits in a code: 26 since v7.16 (Red's fifth), 25 from v7.13 (two more Green items), 23 from v7.1, 20 before
+  // that. Each is a prefix of SHKEYS.
+  const SH_LENS = [SHKEYS.length, 25, 23, SH_OLD.length];
+  const N_RATINGS = MAINKEYS.length + SHKEYS.length;
+
+  // ---------- scoring ----------
+  const LW = {};
+  ITEMS.forEach(it => { const k = it.color + '|' + it.facet; LW[k] = (LW[k] || 0) + WEIGHT[it.type]; });
+  function value(it, idx) { let v = SCALES[it.scale].vals[idx]; if (it.rev) v = Math.min(maxOf(it.scale), maxOf(it.scale) - v); return v; }
+  function norm(it, idx) { return value(it, idx) / maxOf(it.scale); }
+  // A layer averages only the questions that were answered, so a result from an older code (without the screens added
+  // since) scores exactly as it did then.
+  const layerItems = (k, L, a) => ITEMS.filter(it => it.color === k && it.facet === L && typeof a[it.id] === 'number');
+  const layerWeight = (k, L, a) => layerItems(k, L, a).reduce((s, it) => s + WEIGHT[it.type], 0) || LW[k + '|' + L];
+  function pts(it, idx) { return 100 * WEIGHT[it.type] * norm(it, idx) / (layerWeight(it.color, it.facet, ans) * 3); }
+  function maxPts(it) { return 100 * WEIGHT[it.type] / (layerWeight(it.color, it.facet, ans) * 3); }
+  // Trade-offs (v7.16, Damon): each answered one adds CONF_PTS, split between its two colors by where you land, so it adds
+  // the same total whatever you choose; Torn is half each. They go on top of the three layers' average, and a bar stops at 100.
+  const CONF_PTS = 10;
+  const confShare = (cf, v, k) => cf.pair[0] === k ? (4 - v) / 4 : cf.pair[1] === k ? v / 4 : 0;
+  const confPts = (a, k) => CONFLICTS.reduce((s, cf) => s + (typeof a[cf.id] === 'number' ? CONF_PTS * confShare(cf, a[cf.id], k) : 0), 0);
+  const dec1 = n => String(Math.round(n * 10) / 10);
+  const confPtsText = (cf, v) => cf.pair.map(k => CBY[k].name + ' +' + dec1(CONF_PTS * confShare(cf, v, k))).join(' · ');
+  function score(a) {
+    const out = {};
+    COLORS.forEach(c => {
+      const facets = LAYERS.map(L => {
+        const its = layerItems(c.k, L, a);
+        return { name: L, score: 100 * its.reduce((s, it) => s + WEIGHT[it.type] * norm(it, a[it.id]), 0) / layerWeight(c.k, L, a) };
+      });
+      const base = facets.reduce((s, f) => s + f.score, 0) / 3, conf = confPts(a, c.k);
+      out[c.k] = { score: Math.min(100, base + conf), base, conf, facets };
+    });
+    return out;
+  }
+  const shNorm = (it, idx) => Math.max(0, norm(it, idx));
+  // "That seems bad" on these questions also feeds one shadow (Damon, 2026-11-12): dismissing another color's strengths is
+  // often how a color's excess shows. On a reversed question that is the question's own color. Each one counts as up to
+  // one more top answer for that shadow (tagWeight, v7.16), so every shadow can gain the same from tags in total. The list,
+  // with a reason for each, is in the design doc's Shadow tags tab. G16 took over G15's tag in v7.16. In v7.17 (Damon) W14 joined Black's
+  // shadow and U13 Green's, and R13 feeds Blue's like the R4 it was split from.
+  const SHTAG = { W: ['W12', 'W13', 'B1', 'B10', 'R1', 'G2', 'B9'], U: ['U7', 'U12', 'R2', 'R4', 'R13', 'R5', 'R8', 'G1', 'G3', 'G8', 'G12', 'G14'], B: ['W1', 'W6', 'W7', 'W10', 'W14', 'U6', 'B8', 'G6', 'G7', 'G10', 'G13'], R: ['W8', 'W11', 'U4', 'U8', 'U10', 'R11', 'R12'], G: ['U1', 'B4', 'G15', 'U2', 'U11', 'G16', 'U13'] };
+  const TAG_OF = {};
+  Object.keys(SHTAG).forEach(k => SHTAG[k].forEach(id => { TAG_OF[id] = k; }));
+  const shTagged = (a, k) => ITEMS.filter(it => TAG_OF[it.id] === k && typeof a[it.id] === 'number' && SCALES[it.scale].vals[a[it.id]] < 0);
+  // Each tag counts TAG_BASE / n of a top answer, where n is how many answered statements could have fed that shadow.
+  // TAG_BASE is the fewest current statements feeding any shadow (Red's and Green's 6 since v7.17), so their tags count fully and a Blue one 6/12.
+  const TAG_BASE = Math.min(...Object.values(SHTAG).map(l => l.filter(id => !RETIRED.has(id)).length));
+  const tagChances = (a, k) => ITEMS.filter(it => TAG_OF[it.id] === k && typeof a[it.id] === 'number').length;
+  const tagWeight = (a, k) => Math.min(1, TAG_BASE / Math.max(1, tagChances(a, k)));
+  // A shadow averages its answered shadow questions plus its weighted tags. Tags only count once some of that color's
+  // shadow questions are answered.
+  function shadowScore(a, k) {
+    const its = SHITEMS.filter(it => it.color === k && typeof a[it.id] === 'number');
+    if (!its.length) return 0;
+    const tags = shTagged(a, k).length * tagWeight(a, k);
+    return 100 * (its.reduce((s, it) => s + shNorm(it, a[it.id]), 0) + tags) / (its.length + tags);
+  }
+  function band(s) { if (s < 0) return 'Rejects'; if (s < 25) return 'Trace'; if (s < 50) return 'Light'; if (s < 70) return 'Real'; if (s < 85) return 'Strong'; return 'Defining'; }
+  const NAMES = {
+    WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic',
+    WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur',
+  };
+  // Identity: your top color plus every color within NEAR points of it, counting only colors at FLOOR or more.
+  // Gold: all five within NEAR points of each other, and all at GOLD_AT or more.
+  function identity(sc) {
+    const S = k => sc[k].score, vals = COLORS.map(c => S(c.k)), top = Math.max(...vals), bottom = Math.min(...vals);
+    const ks = top >= FLOOR ? COLORS.filter(c => S(c.k) >= FLOOR && S(c.k) >= top - NEAR).map(c => c.k) : [];
+    if (!ks.length) return top <= ELDRAZI
+      ? { title: 'Eldrazi', sub: 'No color scored above ' + ELDRAZI + '. You sit outside the color wheel, at least as this quiz measures it.', ks }
+      : { title: 'Colorless', sub: 'No color reached ' + FLOOR + '. You hold some of several without any one driving you.', ks };
+    if (ks.length === 5 && bottom >= GOLD_AT) return { title: 'Gold', sub: 'All five colors are within ' + NEAR + ' points of each other, and all are ' + GOLD_AT + ' or above.', ks };
+    const words = ks.map(k => CBY[k].name).join('-');
+    const title = ks.length === 1 ? 'Mono-' + words : ks.length === 5 ? 'Five-color' : ks.length === 4 ? 'Four-color' : NAMES[ks.join('')];
+    const sub = ks.length === 1 ? 'Your identity is your top color, ' + words + '. Nothing else came within ' + NEAR + ' points of it.'
+      : ks.length === 5 ? 'All five colors came within ' + NEAR + ' points of your top color, but not all reached ' + GOLD_AT + ', so this isn\'t Gold.'
+      : ks.length === 4 ? 'Everything except ' + COLORS.find(c => !ks.includes(c.k)).name + ' came within ' + NEAR + ' points of your top color.'
+      : words + (ks.length === 2 ? ' guild' : ' clan or shard') + ': your top color and any within ' + NEAR + ' points of it.';
+    return { title, sub, ks };
+  }
+  const TENSIONS = {
+    WB: ['White', 'Black', 'You care about the good of the group and about your own good. The question this pairing keeps asking is "who is inside my circle of concern?"'],
+    WR: ['White', 'Red', 'You want both structure and freedom. Where Red sees cages, White sees scaffolds, and you can see both. This pairing tends toward heroism: "what needs to be done?"'],
+    UR: ['Blue', 'Red', 'You trust both careful reasoning and strong feeling. This pairing tends toward creativity: "what can be achieved?"'],
+    UG: ['Blue', 'Green', 'You want to optimize things and also to leave what works alone. This pairing tends toward truth-seeking: "what do I not yet understand?"'],
+    BG: ['Black', 'Green', 'You see the world as something to use and as something to preserve. This pairing asks "what costs must be paid?"'],
+  };
+
+  // ---------- written summary ----------
+  // A few plain paragraphs that read the numbers back in words. Never compares the taker with other people.
+  const lc = t => t.toLowerCase().replace(/, ([^,]+)$/, ' and $1');
+  const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const num = n => (Math.round(n) < 0 ? '−' : '') + Math.abs(Math.round(n));
+  const LAYER_PL = { Virtue: 'virtues', Motive: 'motives', Strategy: 'strategies' };
+  const UNEVEN = {
+    'Virtue>Motive': n => `you hold ${n}'s virtues more than you want what it wants`,
+    'Virtue>Strategy': n => `you hold ${n}'s virtues more than you use its methods`,
+    'Motive>Virtue': n => `you want what ${n} wants without holding much to its virtues`,
+    'Motive>Strategy': n => `you want what ${n} wants but tend to go after it in other ways`,
+    'Strategy>Virtue': n => `you use ${n}'s methods as tools without holding much to its virtues`,
+    'Strategy>Motive': n => `you use ${n}'s methods mostly in service of other motives`,
+  };
+  // ---------- what each number means (v7.19) ----------
+  // Damon (2026-11-13): hovering over any number on the results page should say more about it, ideally what that number
+  // means, even where the page says it elsewhere. Each number carries its explanation in data-tip, and one shared box shows
+  // it on hover (or on tap on a touch screen). In brief marks its numbers with tn() and turns them into the same spans.
+  const BAND_MEAN = {
+    Rejects: 'Below 0 (Rejects): your "That seems bad" answers outweigh the rest, so for now you push against this color more than you hold it.',
+    Trace: '0–24 (Trace): this color barely shows up in your answers yet, so it has the most room to grow.',
+    Light: "25–49 (Light): some of this color is there, with room to grow before it's a real part of how you live.",
+    Real: '50–69 (Real): this color is a real part of how you live.',
+    Strong: '70–84 (Strong): this color is a strong part of how you live, something you already do well.',
+    Defining: '85–100 (Defining): this color is one of the things that define you.',
+  };
+  const LAYER_HOW = { Virtue: n => `how much you hold ${n}'s virtues`, Motive: n => `how much you want what ${n} wants`, Strategy: n => `how much you use ${n}'s strategies` };
+  const TIP_AT = {
+    0: '0: none of this color, the lowest answer short of "That seems bad" on every question. Below 0, "That seems bad" answers outweigh the rest.',
+    25: '25: where Light begins. Before trade-off points, it\'s like answering "Slightly" across the board.',
+    50: '50: where Real begins, the point where a color is a real part of how you live. Before trade-off points, it\'s like answering "Somewhat" across the board.',
+    75: '75: inside Strong (70–84). Before trade-off points, it\'s like answering "Strongly" across the board.',
+    100: '100: the top of every bar. The top answer on every question gets a color there, and trade-off points never take it past.',
+    near: `${NEAR} points: how close another color has to be to your top color to share your identity, as long as it's at ${FLOOR} or more.`,
+    floor: `${FLOOR}: a color needs at least this to count toward your identity. If none reaches it, you're Colorless.`,
+    gold: `${GOLD_AT}: for Gold, every color needs at least this, and all five have to be within ${NEAR} points of each other.`,
+    eldrazi: `${ELDRAZI}: if no color scores above this, you're Eldrazi, outside the color wheel as this quiz measures it.`,
+    shadow40: '40: from here up, a shadow gets a note in the Shadow section and a mention in In brief.',
+  };
+  const TIP_ID = { [NEAR]: 'near', [FLOOR]: 'floor', [GOLD_AT]: 'gold', [ELDRAZI]: 'eldrazi' };
+  const TIP_CONF = {
+    all: `Every trade-off adds the same ${CONF_PTS} points in all, whatever you answer. Your answer only decides how they're split between its two colors.`,
+    strong: `Strongly: all ${CONF_PTS} go to the color on the side you pick, and none to the other.`,
+    lean: `Lean: ${dec1(CONF_PTS * .75)} to the color on the side you lean toward and ${dec1(CONF_PTS * .25)} to the other.`,
+    torn: `Torn: ${dec1(CONF_PTS / 2)} to each color. Being torn often means you hold both.`,
+    two: `Each color is in two of the five trade-offs, and each can give it up to ${CONF_PTS} points: ${2 * CONF_PTS} if you pick its side strongly both times.`,
+  };
+  const TIP_FLAV = {
+    lo: `−1 is "${SCALES.r.labels[0]}": it takes points away from that color's virtues.`,
+    hi: `3 is "${SCALES.r.labels[4]}", the top answer. 2 is "${SCALES.r.labels[3]}", 1 "${SCALES.r.labels[2]}" and 0 "${SCALES.r.labels[1]}". Each cell counts toward that color's virtues.`,
+  };
+  const TIP_STRAT = {
+    lo: `0 is "${SCALES.sm.labels[0]}" ("${SCALES.rd.labels[0]}" for the reasons for dishonesty).`,
+    hi: `4 is the top answer: "${SCALES.sm.labels[4]}", or "${SCALES.rd.labels[4]}" for the reasons for dishonesty. Each cell counts toward that color's strategies.`,
+  };
+  const TIP_RIM = 'The rim of the window is 100, the top of every bar, and the center is 0, so a picture lit halfway out scored about 50.';
+  const TIP_FORMULA = `In words: each of the three layers can add up to a third of 100. Within a layer, every answer gets a slice in proportion to its weight and fills it as far as your answer is toward the top one, and "That seems bad" takes points away. Each trade-off then adds ${CONF_PTS} points, split between its two colors by your answer.`;
+  function tipColor(sc, k) {
+    const c = CBY[k], o = sc[k], f = o.facets;
+    return `${c.name}: ${num(o.score)} out of 100. ${BAND_MEAN[band(o.score)]} It's the average of your ${c.name} virtues (${num(f[0].score)}), motives (${num(f[1].score)}) and strategies (${num(f[2].score)}), which is ${fmt(o.base)}, plus ${dec1(o.conf)} from its two trade-offs${o.base + o.conf > 100 ? ', stopped at 100' : ''}. It isn't compared with anyone else.`;
+  }
+  function tipLayer(sc, k, li, extra) {
+    const c = CBY[k], L = LAYERS[li], s = sc[k].facets[li].score;
+    return `${c.name} ${LAYER_PL[L]}: ${num(s)} out of 100. This is ${LAYER_HOW[L](c.name)} (${lc(LAYER_DESC[k][L])}). 0 would be the lowest answer short of "That seems bad" on every ${L.toLowerCase()} question and 100 the top answer on every one, and 50 is like answering "Somewhat" throughout.${s < 0 ? ' Below 0, "That seems bad" answers outweigh the rest.' : ''} It's one of the three layers averaged into your ${c.name} bar.${extra ? ' ' + extra : ''}`;
+  }
+  function tipBase(sc, k) {
+    const f = sc[k].facets;
+    return `${CBY[k].name}'s layer average: (${fmt(f[0].score)} + ${fmt(f[1].score)} + ${fmt(f[2].score)}) ÷ 3 = ${fmt(sc[k].base)}, with its virtues, motives and strategies counting equally. This is the bar before trade-off points.`;
+  }
+  function tipShadow(k) {
+    const c = CBY[k], s = shadowScore(ans, k), n = SHITEMS.filter(it => it.color === k && has(it.id)).length, t = shTagged(ans, k).length;
+    return `${c.name} shadow: ${num(s)} out of 100. How much ${c.name}'s shadow, what it looks like unbalanced or under stress, shows in your answers: 0 is none of it, 100 the top answer on all ${n} of its shadow questions.${t ? ` It also counts ${t === 1 ? 'one "That seems bad" answer that feeds' : t + ' "That seems bad" answers that feed'} this shadow.` : ''} ${s >= 40 ? "It's 40 or more, so the Shadow section has a note on it." : 'A shadow gets a note in the Shadow section from 40 up.'} It's a separate meter and never changes your ${c.name} bar.`;
+  }
+  function tipConf(cf, v, k) {
+    const c = CBY[k], o = CBY[cf.pair.find(x => x !== k)], p = CONF_PTS * confShare(cf, v, k);
+    const why = v === 2 ? 'you were torn, which splits them evenly' : `you ${v === 0 || v === 4 ? 'strongly picked' : 'lean toward'} "${v < 2 ? cf.left : cf.right}"`;
+    return `${c.name} gets ${dec1(p)} of this trade-off's ${CONF_PTS} points because ${why}, and ${o.name} gets ${dec1(CONF_PTS - p)}. They go on top of ${c.name}'s layer average. Every trade-off adds the same ${CONF_PTS} in all, whatever you answer.`;
+  }
+  function tipConfSum(sc, k) {
+    const c = CBY[k], cfs = CONFLICTS.filter(cf => cf.pair.includes(k) && has(cf.id));
+    if (!cfs.length) return `${c.name}'s trade-offs weren't answered in this result, so they add nothing.`;
+    const each = cfs.map(cf => dec1(CONF_PTS * confShare(cf, ans[cf.id], k)) + ' from ' + cf.gist.charAt(0).toLowerCase() + cf.gist.slice(1));
+    return `What ${c.name}'s trade-offs add to its bar: ${andList(each)}, out of up to ${CONF_PTS * cfs.length}. Every trade-off adds ${CONF_PTS} in all, split between its two colors.`;
+  }
+  const tipConfSplit = (k, o) => `Each trade-off adds ${CONF_PTS} points in all, split between ${CBY[k].name} and ${CBY[o].name}: ${CONF_PTS} and 0 if you pick a side strongly, ${dec1(CONF_PTS * .75)} and ${dec1(CONF_PTS * .25)} if you lean, ${dec1(CONF_PTS / 2)} each if you're torn.`;
+  function tipFlav(c, f, fi, strat) {
+    const S = SCALES[f.scale || 'r'], idx = ans['F' + (fi + 1) + c.k], v = S.vals[idx];
+    return `${c.name}'s option: "${f.stem.replace(/…$/, '')} ${f.o[c.k]}" You said "${S.labels[idx]}", which is ${num(v)} on a scale from ${num(Math.min(...S.vals))} to ${Math.max(...S.vals)}${v < 0 ? ', so it takes points away' : ''}. It counts toward ${c.name}'s ${strat ? 'strategies' : 'virtues'}.`;
+  }
+  function tipCounts(it, idx) {
+    const v = value(it, idx), mx = maxOf(it.scale), c = CBY[it.color].name, share = Math.round(100 * Math.abs(v) / mx);
+    return (it.rev ? `Reversed: this statement runs against ${c}, so the more you agree with it, the less it counts. ` : '')
+      + `Your "${SCALES[it.scale].labels[idx]}" counts as ${num(v)} out of a top ${mx}, so this question ${v < 0 ? `takes away ${share}% of the points it could add` : `gives ${c} ${share}% of the points it could`}.`;
+  }
+  function tipWeight(it) {
+    const w = WEIGHT[it.type], t = typeLabel(it).toLowerCase(), what = /question$/.test(t) ? t : t + ' question';
+    return `Weight ×${w}: in its layer, this ${what} counts ${w === 1 ? 'the same as any plain statement' : w === 2 ? 'twice as much as a plain statement' : '1.5 times as much as a plain statement'}. Costly, behavior and story questions count ×2, scenarios and flavors ×1.5, and the rest ×1.`;
+  }
+  function tipPts(it, idx) {
+    const p = pts(it, idx);
+    return `This answer ${p < 0 ? 'takes ' + fmt(-p) + ' points off' : 'adds ' + fmt(p) + ' points to'} your ${CBY[it.color].name} bar. The top answer would add ${fmt(maxPts(it))}: this question's share, by weight, of the ${dec1(100 / 3)} points its layer can add.`;
+  }
+  const tipLaySum = (sc, k, li, sub, subMax) => `Your ${CBY[k].name} ${LAYERS[li].toLowerCase()} answers add ${fmt(sub)} of the ${fmt(subMax)} points they could. Each layer can add up to a third of 100, so this is your ${LAYER_PL[LAYERS[li]]} score of ${num(sc[k].facets[li].score)} divided by 3.`;
+  const tipShItem = (k, add, max) => `This answer adds ${fmt(add)} to your ${CBY[k].name} shadow, out of the ${fmt(max)} its top answer would add. A shadow averages its questions and any "That seems bad" answers that feed it, so each question can add an equal share.`;
+  const tipShTag = (k, add) => `Your "That seems bad" on this statement also adds ${fmt(add)} to your ${CBY[k].name} shadow, because calling it bad is often how that shadow shows.`;
+  function tipTagW(k) {
+    const n = tagChances(ans, k), name = CBY[k].name;
+    return tagWeight(ans, k) === 1
+      ? `Each "That seems bad" that feeds ${name}'s shadow counts as one full top shadow answer: only ${n} of your answers can feed it, the fewest of any shadow.`
+      : `${n} of your answers can feed ${name}'s shadow, more than the ${TAG_BASE} that can feed the shadows with the fewest, so each "That seems bad" among them counts as ${TAG_BASE}/${n} of a top answer. That way every shadow can gain the same from these in total.`;
+  }
+  const tipShLeft = () => `${shadowLeft()} of the shadow check's ${SHKEYS.length} questions are still unanswered. It gives each color a separate shadow meter and never changes your color bars.`;
+  const tipSaid = n => `${n === 1 ? 'It feeds' : 'They feed'} ${andList(COLORS.filter(c => shTagged(ans, c.k).length).map(c => `${c.name}'s shadow (${shTagged(ans, c.k).length})`))}. Each is on a statement where calling it bad is often how that shadow shows.`;
+  const tipScen = it => `Scenario ${it.scen + 1} of ${SCENARIOS.length}: ${SCENARIOS[it.scen].prompt}`;
+  function tipScored() {
+    const nIt = ITEMS.filter(it => has(it.id)).length, nCf = CONFLICTS.filter(cf => has(cf.id)).length;
+    return `${nScored()} answers count toward your color bars: ${nIt} statements and ${nCf} trade-offs.${shadowShown() ? ' Your shadow answers are listed under each color too, but they only feed the shadow meter.' : ''}`;
+  }
+  // In brief: tn() marks a number and its tip inside plain text; tipPlain drops the marks, tipHtml turns them into spans.
+  const tn = (text, tip) => '\u0001' + text + '\u0003' + tip + '\u0002';
+  const TIP_TOK = /\u0001([^\u0003]*)\u0003([^\u0002]*)\u0002/g;
+  const tipPlain = t => t.replace(TIP_TOK, '$1');
+  const tipHtml = t => esc(t).replace(TIP_TOK, (m, a, b) => `<span class="tipnum" data-tip="${b}">${a}</span>`);
+  const tipSpan = (html, tip, cls = 'tipnum') => `<span${cls ? ` class="${cls}"` : ''} data-tip="${esc(tip)}">${html}</span>`;
+  const subTips = s => esc(s).replace(/\b\d+\b/g, d => TIP_ID[d] ? tipSpan(d, TIP_AT[TIP_ID[d]]) : d);
+  function summaryParas(sc, mark = t => t) {
+    const out = [];
+    const by = COLORS.slice().sort((a, b) => sc[b.k].score - sc[a.k].score);
+    const top = by[0], low = by[4], S = k => sc[k].score;
+    const real = by.filter(c => S(c.k) >= 50), rej = by.filter(c => S(c.k) < 0);
+    // 1. Overall shape
+    let p = `${top.name} is your strongest color at ${mark(num(S(top.k)), tipColor(sc, top.k))} (${band(S(top.k))}), and ${low.name} has the most room to grow, at ${mark(num(S(low.k)), tipColor(sc, low.k))} (${band(S(low.k))}).`;
+    if (!real.length) p += ` None of your colors reached ${mark('50', TIP_AT[50])}, the point where a color is a real part of how you live. That can simply be how you are, but low scores across the board can also come from a low mood or very cautious answers. If it doesn't feel right, try again another day.`;
+    else p += ` A color at ${mark('50', TIP_AT[50])} or more is a real part of how you live, and for you that's ${real.length === 5 ? 'all five' : andList(real.map(c => c.name))}.`;
+    if (rej.length) p += ` Your ${andList(rej.map(c => c.name))} ${rej.length > 1 ? 'scores are' : 'score is'} below zero: you didn't just skip ${rej.length > 1 ? 'their' : 'its'} values, you marked several of them as bad.`;
+    out.push(p);
+    // 2. Virtues, motives and strategies
+    const topBy = li => COLORS.reduce((m, c) => sc[c.k].facets[li].score > sc[m.k].facets[li].score ? c : m, COLORS[0]);
+    const tV = topBy(0), tG = topBy(1), tS = topBy(2);
+    p = `The virtues you hold most strongly are ${tV.name}'s: ${lc(LAYER_DESC[tV.k].Virtue)}. What you're after is mostly ${tG.name}'s ${lc(LAYER_DESC[tG.k].Motive)}, and you mostly go after it with ${tS.k === tG.k ? 'its own' : tS.name + "'s"} methods: ${lc(LAYER_DESC[tS.k].Strategy)}.`;
+    let un = null;
+    COLORS.forEach(c => {
+      const fs = sc[c.k].facets, hi = fs.reduce((m, f) => f.score > m.score ? f : m, fs[0]), lo = fs.reduce((m, f) => f.score < m.score ? f : m, fs[0]);
+      if (hi.score - lo.score >= 30 && (!un || hi.score - lo.score > un.hi.score - un.lo.score)) un = { c, hi, lo };
+    });
+    if (un) p += ` Your most uneven color is ${un.c.name}, with ${LAYER_PL[un.hi.name]} at ${mark(num(un.hi.score), tipLayer(sc, un.c.k, LAYERS.indexOf(un.hi.name)))} and ${LAYER_PL[un.lo.name]} at ${mark(num(un.lo.score), tipLayer(sc, un.c.k, LAYERS.indexOf(un.lo.name)))}. In other words, ${UNEVEN[un.hi.name + '>' + un.lo.name](un.c.name)}.`;
+    out.push(p);
+    // 3. Pulls and reasons
+    const bits = [];
+    Object.keys(TENSIONS).filter(k => S(k[0]) >= 50 && S(k[1]) >= 50).forEach(k => { const t = TENSIONS[k]; bits.push(`${t[0]} and ${t[1]} are enemy colors, and both are a real part of you. ${t[2]}`); });
+    const count = {}, forWhat = {};
+    FLAVORS.forEach((f, fi) => {
+      if (f.layer === 'Strategy') return; // strategy flavors ask how or why you do something, not why you hold a virtue
+      const Sc = SCALES[f.scale || 'r'], mx = Math.max(...Sc.vals), vals = COLORS.map(c => Sc.vals[ans['F' + (fi + 1) + c.k]]), best = Math.max(...vals);
+      if (best < mx / 2) return;
+      COLORS.forEach((c, i) => { if (vals[i] === best) { count[c.k] = (count[c.k] || 0) + 1; (forWhat[c.k] = forWhat[c.k] || []).push(f.v.toLowerCase()); } });
+    });
+    const most = Math.max(0, ...Object.values(count)), lead = COLORS.filter(c => count[c.k] === most);
+    if (most >= 2 && lead.length === 1) {
+      const c = lead[0];
+      bits.push(`When you explain your own virtues, ${c.name}'s reasons come up most: they were your top reasons for ${andList(forWhat[c.k])}${S(c.k) < 50 ? `, even though ${c.name} is below ${mark('50', TIP_AT[50])} on your bars` : ''}.`);
+    } else if (most >= 2) bits.push(`When you explain your own virtues, ${andList(lead.map(c => c.name + "'s"))} reasons come up most.`);
+    const torn = CONFLICTS.filter(cf => ans[cf.id] === 2);
+    if (torn.length >= 2) bits.push(`You were torn on ${torn.length === 5 ? 'all five trade-offs' : ['', '', 'two', 'three', 'four'][torn.length] + ' of the five trade-offs'} (${andList(torn.map(cf => cf.gist.charAt(0).toLowerCase() + cf.gist.slice(1)))}). Being torn often means you hold both sides, not that you don't know yourself.`);
+    if (bits.length) out.push(bits.join(' '));
+    // 4. Ways to grow, and the shadow
+    const parts = ['Every color gets ways to grow below, whatever its score, since the point is to build up all your virtues.'];
+    if (shadowShown()) {
+      const h = COLORS.reduce((m, c) => shadowScore(ans, c.k) > shadowScore(ans, m.k) ? c : m, COLORS[0]), hs = shadowScore(ans, h.k);
+      parts.push(hs >= 40 ? `Your shadow check is highest for ${h.name}, at ${mark(num(hs), tipShadow(h.k))}. ${SHADOW_DESC[h.k].mode}` : `None of your shadow scores reached ${mark('40', TIP_AT.shadow40)}, so the shadow check didn't find a color tipping into too much.`);
+    } else if (!example && !shared) parts.push(`The shadow check below (${mark(String(shadowLeft()), tipShLeft())} questions) shows whether any color tips into too much for you.`);
+    out.push(parts.join(' '));
+    return out;
+  }
+
+  // ---------- state ----------
+  let ans = {}, pos = 0, spos = 0, mode = 'intro', example = false, shared = false, filter = 'all';
+  // Set when "Continue" lands on a gap with answered screens after it (screens added since you finished): Next then skips
+  // to the next unanswered screen, or to your results.
+  let skipDone = false;
+  // v7.20: Back returns to the screen you came from. trail holds the screens Next left, so after Next jumps to a question
+  // still unanswered from an earlier version, Back goes to the one you just answered. advT is the pending auto-advance;
+  // gapFor is the screen showing the note that the quiz changed since you started.
+  let trail = [], advT = 0, gapFor = '';
+  function resetNav() { trail = []; gapFor = ''; clearTimeout(advT); }
+  const open = {};
+  // Results page: the reveal animation plays once per result, not on every re-render (tapping a bar or a tab re-renders).
+  let revealKey = '', ledgerOpen = false, secObs = null;
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SKEY = 'five-colors-quiz-v6';
+  let seed = 0;
+  function save() { try { localStorage.setItem(SKEY, JSON.stringify({ ans, pos, spos, seed })); } catch (e) {} }
+  function load() { try { const v = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (v && v.ans) { ans = v.ans; pos = v.pos || 0; spos = v.spos || 0; seed = v.seed || 0; } } catch (e) {} pruneRetired(); }
+  const has = k => typeof ans[k] === 'number';
+  // Answers saved before v7.16 include the retired statements. Once the new ones are answered too, the retired answers are
+  // dropped, so your own result and the code you share score the same statements.
+  function pruneRetired() { if (V10_KEYS.every(has)) RETIRED.forEach(k => { delete ans[k]; }); }
+  const nScored = () => ITEMS.filter(it => has(it.id)).length + CONFLICTS.filter(cf => has(cf.id)).length;
+  const mainDone = () => MAINKEYS.every(has);
+  const shadowDone = () => SHKEYS.every(has);
+  const allDone = () => mainDone() && shadowDone();
+  const shadowShown = () => SH_OLD.every(has);
+  const shadowLeft = () => SHKEYS.filter(k => !has(k)).length;
+  const V7_KEYS = V8_KEYS.filter(k => !LATE.has(k)), V6_KEYS = V7_KEYS.filter(k => k !== 'W13');
+  // v11 codes (since v7.17) hold the current statements; v10 (v7.16) lack R13; v9 (v7.15) left out the dropped cost answers; v8 added the strategy
+  // screens of v7.11. A result opened from an older code is shared again in the newest form its answers fill: v10, v9, or v7
+  // (cost digits included) when it lacks the strategy screens.
+  function encode() {
+    const ver = MAINKEYS.every(has) ? 11 : V10_KEYS.every(has) ? 10 : V9_KEYS.every(has) ? 9 : 7, keys = CODE_KEYS[ver];
+    const shL = SH_LENS.find(n => SHKEYS.slice(0, n).every(has));
+    return 'v' + ver + '-' + keys.map(k => ans[k]).join('') + (shL ? '-' + SHKEYS.slice(0, shL).map(k => ans[k]).join('') : '');
+  }
+  // Forgiving on purpose: chat apps add spaces, line breaks, %-escapes or trailing punctuation to long links.
+  const cleanHash = h => { let t = String(h || ''); try { t = decodeURIComponent(t); } catch (e) {} return t.replace(/\s+/g, ''); };
+  const CODE_KEYS = { 6: V6_KEYS, 7: V7_KEYS, 8: V8_KEYS, 9: V9_KEYS, 10: V10_KEYS, 11: MAINKEYS };
+  function decode(h) {
+    const t = cleanHash(h), m = /^v(\d+)-([0-5]+)(?:-([0-5]+))?/.exec(t);
+    if (!m) return null;
+    const ver = +m[1], keys = CODE_KEYS[ver];
+    if (!keys || m[2].length !== keys.length) return null;
+    const o = {}; keys.forEach((k, i) => { o[k] = +m[2][i]; });
+    if (ver === 6) o.W13 = o.W9;
+    if (m[3] && SH_LENS.includes(m[3].length)) SHKEYS.slice(0, m[3].length).forEach((k, i) => { o[k] = +m[3][i]; });
+    return o;
+  }
+  // Why a link that looks like a result couldn't be opened, or '' if it doesn't look like one.
+  function linkProblem(h) {
+    const t = cleanHash(h);
+    if (!/^v\d+-/.test(t)) return '';
+    const m = /^v(\d+)-([0-9]*)/.exec(t);
+    if (!CODE_KEYS[+m[1]]) return "This result link is from an older version of the quiz, so it can't be shown anymore. The quiz has changed since then.";
+    const n = m[2].length, need = CODE_KEYS[+m[1]].length;
+    return `This result link is incomplete, probably cut off when it was pasted (it has ${n} of the ${need} answers it needs). Ask the person to send it again with the "Share this result" button.`;
+  }
+  let badLink = '';
+  // The page runs in a frame whose own address is internal and tied to one published version, so shared links always use the public address.
+  const SHARE_BASE = location.href.split('#')[0];  // standalone: wherever this file is hosted
+  // v7.24 (public release): where "Send feedback" points. Empty hides the link everywhere until Damon picks a form or address.
+  const FEEDBACK_URL = 'mailto:daystar721@gmail.com';
+  const feedbackLink = () => FEEDBACK_URL ? `<a href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">Send feedback</a>` : '';
+  const PRIVACY = 'Nothing you answer is collected. Your answers stay in this browser, and your results only leave it if you share them yourself.';
+  // v7.24: About this quiz, in Damon's voice.
+  const ABOUT_HTML = `
+    <p>Most color quizzes tell you what you are by ranking your colors against each other, or against other people. That throws away the interesting part. Here every color gets its own bar, 0 to 100, scored on your answers alone. You can be high in all five. You can be low in all five. The one deliberate exception: the five trade-off questions split ten points between two enemy colors, because sometimes you really do have to pick.</p>
+    <p>The point isn't a label. It's finding your growth edges. There are no wrong answers and no bad colors. Every color is a real strength, every color can be overdone, and I think the best version of you has at least a moderate amount of all five.</p>
+    <p>The framing comes from Duncan Sabien's essay <a href="https://homosabiens.substack.com/p/the-mtg-color-wheel" target="_blank" rel="noopener">The MTG Color Wheel</a>: each color is a goal, a default strategy, and a question it keeps asking. Green also owes a lot to Joe Carlsmith's <a href="https://www.lesswrong.com/posts/gvNnE6Th594kfdB3z/on-green" target="_blank" rel="noopener">On Green</a>. My own one-line version of Green: what survives is what works.</p>
+    <p><b>This is a reflection tool, not a validated psychological test.</b> Nobody has checked these scores against anything yet. Use them to think about yourself, not to decide who you are.</p>
+    <p class="sig">Daystar Eld</p>`;
+  const findCode = t => { const m = /v\d+-[0-9-]+/.exec(cleanHash(t)); return m ? m[0] : ''; };
+  // Rows on multi-row screens appear in a random order per taker, fixed for that taker so Back and reloads don't reshuffle.
+  function getSeed() { if (!seed) { seed = 1 + Math.floor(Math.random() * 2147483646); save(); } return seed; }
+  function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffled(list, salt) {
+    const r = rng((getSeed() ^ Math.imul(salt, 2654435761)) | 0), a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function multiRows(s) {
+    const base = ITEMS.filter(it => (s.g === 'flav' ? it.flav : it.scen) === s.i && it.type === (s.g === 'flav' ? 'flavor' : 'scenario'));
+    return shuffled(base, { flav: 211, scen: 307 }[s.g] * 17 + s.i);
+  }
+  function screenDone(s) {
+    if (s.kind === 'item') return has(s.id);
+    if (s.kind === 'conf') return has(CONFLICTS[s.ci].id);
+    return multiRows(s).every(it => has(it.id));
+  }
+
+  function exampleAnswers() {
+    const target = { W: 0.33, U: 0.85, B: 0.8, R: 0.42, G: 0.22 };
+    const shTarget = { W: 0.1, U: 0.5, B: 0.45, R: 0.15, G: 0.05 };
+    let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const pick = (it, t) => { let best = 0, bd = 9; SCALES[it.scale].vals.forEach((_, i) => { const d = Math.abs(norm(it, i) - t); if (d < bd) { bd = d; best = i; } }); return best; };
+    const o = {};
+    // Draws go in the pre-v7.16 order first, so the example's other answers stay as they were; retired statements still use one.
+    const draw = it => { const t = Math.max(-0.3, Math.min(1, target[it.color] + (rnd() - 0.5) * 0.45)); if (!it.retired) o[it.id] = pick(it, t); };
+    const shDraw = it => { o[it.id] = pick(it, Math.max(0, Math.min(1, shTarget[it.color] + (rnd() - 0.5) * 0.4))); };
+    ITEMS.filter(it => !it.v10 && !it.v11).forEach(draw);
+    // Trade-offs: leans toward taking the offer (Black), strongly more, strongly overhaul (Blue), leans reasoning, torn on rules.
+    // Since trade-offs add points (v7.16), the first one leans Black rather than White, so the example stays Blue-Black.
+    [3, 0, 4, 1, 2].forEach((v, i) => { o[CONFLICTS[i].id] = v; });
+    SHITEMS.filter(it => !SH_LATE.includes(it.id)).forEach(shDraw);
+    ITEMS.filter(it => it.v10).forEach(draw);
+    SHITEMS.filter(it => SH_LATE.includes(it.id)).forEach(shDraw);
+    ITEMS.filter(it => it.v11).forEach(draw);
+    return o;
+  }
+
+  const app = document.getElementById('app');
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const fmt = n => (n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
+  const signed = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(1);
+  const pip = k => `<span class="pip" style="--c:${CBY[k].css}"></span>`;
+
+  function render() { hideTip(); if (mode === 'intro') return renderIntro(); if (mode === 'quiz' || mode === 'shadow') return renderQuiz(); return renderResults(); }
+
+  function renderIntro() {
+    const answered = MAINKEYS.some(has) || SHKEYS.some(has);
+    app.innerHTML = `
+      <div class="pips">${COLORS.map(c => pip(c.k)).join('')}</div>
+      ${badLink ? `<div class="note"><p><b>That result link didn't open.</b> ${esc(badLink)}</p></div>` : ''}
+      <div class="identity">
+        <span class="eyebrow">Version 1.01 · ${N_RATINGS} ratings · about 22 minutes</span>
+        <h1>How much of each color do you have?</h1>
+        <p class="lede">The five colors of Magic are five sets of strengths: things worth valuing, things worth wanting, and ways of going after them. This quiz is about your capacity for each one: what you already do well, and where you have room to grow.</p>
+        <figure class="blurbs">
+          <blockquote>"This is clearly better than any other MTG quiz on the market." <cite>—Duncan Sabien</cite></blockquote>
+          <blockquote>"...especially given the abysmal state of the market." <cite>—Duncan Sabien</cite></blockquote>
+        </figure>
+      </div>
+      <div class="card">
+        <h3>Before you start</h3>
+        <ul class="plain">
+          <li><b>There are no wrong answers and no bad colors.</b> Every color is a real strength, and any of them can be overdone. The best version of you probably has at least a moderate amount of all five.</li>
+          <li><b>Answer honestly, for who you are now.</b> That's what lets the quiz show you what you do well and how you can grow. A flattering answer only hides your growth edges.</li>
+          <li><b>You aren't compared with anyone.</b> Each color is scored on its own, so you could come out high in all five, or low in all five.</li>
+          <li><b>At the end</b> you'll see what you do well, ways to grow in every color, and your shadow: what your colors look like unbalanced or under stress.</li>
+          <li><b>It takes about 22 minutes:</b> ${N_RATINGS} quick ratings, most of them one tap. Your progress saves in this browser, so you can stop and pick up where you left off.</li>
+          <li><b>Why so long?</b> Each color is a whole cluster of values, motives and ways of acting, and even with really good statistical heuristics, only doing a portion of the questions could miss critical nuance in how the colors show up together in your thoughts, feelings, and actions. The point is to capture as much of you as possible, and give you direct feedback on ways to grow.</li>
+        </ul>
+        <p class="privacy">${PRIVACY}</p>
+        <div class="row">
+          <button class="btn" id="start">${answered ? 'Continue where you left off' : 'Start the quiz'}</button>
+          ${answered ? '<button class="btn ghost" id="restart">Start over</button>' : ''}
+          <button class="linkbtn" id="ex">See an example result</button>
+        </div>
+        <!-- v7.18 (Damon, 2026-11-13): the opening is about capacity and growth; the mechanics that used to lead it are here. -->
+        <details class="aboutbox"><summary>About this quiz</summary><div class="aboutbody">${ABOUT_HTML}</div></details>
+        <details class="howbox"><summary>How the scoring works</summary>
+        <ul class="plain">
+          <li>Each color is measured on three layers: its virtues, its motives, and its strategies. A color's score comes from your answers to that color's questions, plus its share of the two trade-off questions it's part of.</li>
+          <li>Statements, scenarios, eight "flavor" screens (five on virtues, three on strategies), and five trade-off questions. Each answer has a fixed meaning.</li>
+          <li>Each trade-off question adds ${CONF_PTS} points, split between its two colors by where you land: ${CONF_PTS} and 0 if you pick a side strongly, ${dec1(CONF_PTS * 0.75)} and ${dec1(CONF_PTS * 0.25)} if you lean, ${dec1(CONF_PTS / 2)} each if you're torn.</li>
+          <li>Most questions have an option like "That seems bad." Choosing it lowers that color, below zero if you reject it often.</li>
+          <li>Things you have actually done, and statements that cost you something, count double. Plain agreement with a value counts least.</li>
+          <li>Some questions ask what each color looks like under stress or in excess. They feed a separate shadow meter and never change your color bars.</li>
+          <li>At the end you see every answer and exactly how many points it added or took away.</li>
+        </ul>
+        </details>
+        <details class="pastebox"${badLink ? ' open' : ''}><summary>Open a shared result</summary>
+          <p class="said">Paste the message or code someone sent you. It starts with v11- (or v6- to v10- for older ones) and is followed by a long run of digits.</p>
+          <div class="row"><input id="paste" class="paste" type="text" placeholder="Paste the message or code here" autocomplete="off" spellcheck="false" aria-label="Shared result"><button class="btn ghost" id="openres">Open it</button></div>
+          <p class="said" id="pastemsg" aria-live="polite"></p>
+        </details>
+      </div>
+      ${FEEDBACK_URL ? `<p class="privacy">Questions, bugs or ideas? ${feedbackLink()}</p>` : ''}`;
+    document.getElementById('start').onclick = () => { example = false; shared = false; resetNav(); if (allDone()) { mode = 'results'; }
+      else if (mainDone()) { mode = 'shadow'; spos = Math.max(0, SHSCREENS.findIndex(x => !screenDone(x))); }
+      else { mode = 'quiz'; if (pos >= SCREENS.length || screenDone(SCREENS[pos])) pos = Math.max(0, SCREENS.findIndex(x => !screenDone(x))); skipDone = SCREENS.some((x, i) => i > pos && screenDone(x)); }
+      render(); };
+    const rs = document.getElementById('restart'); if (rs) rs.onclick = () => { ans = {}; pos = 0; spos = 0; seed = 0; skipDone = false; resetNav(); save(); mode = 'quiz'; render(); };
+    const openPasted = () => {
+      const raw = document.getElementById('paste').value, code = findCode(raw), d = code && decode(code);
+      if (d) { ans = d; shared = true; example = false; badLink = ''; mode = 'results'; try { history.replaceState(null, '', '#' + encode()); } catch (e) {} render(); window.scrollTo(0, 0); return; }
+      document.getElementById('pastemsg').textContent = !raw.trim() ? 'Paste the message or code first.' : code ? linkProblem(code) || "That code couldn't be read." : "That doesn't look like a shared result. It should contain a code that starts with v11- (or v6- to v10- for older ones) and is followed by a long run of digits.";
+    };
+    document.getElementById('openres').onclick = openPasted;
+    document.getElementById('paste').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); openPasted(); } };
+    document.getElementById('ex').onclick = () => { ans = exampleAnswers(); example = true; shared = false; mode = 'results'; render(); window.scrollTo(0, 0); };
+  }
+
+  function singleOpts(id, labels) {
+    return labels.map((lab, i) => `<button class="opt" data-id="${id}" data-v="${i}" aria-pressed="${ans[id] === i}"><span class="k">${i + 1}</span>${esc(lab)}</button>`).join('');
+  }
+  function miniOpts(id, labels) {
+    return `<div class="mini" style="--n:${labels.length}">` + labels.map((lab, i) => `<button class="opt" data-id="${id}" data-v="${i}" aria-pressed="${ans[id] === i}"><span class="mk">${i + 1}</span>${esc(lab)}</button>`).join('') + '</div>';
+  }
+  // Keyboard: on multi-row screens the number keys answer the highlighted row, then the highlight moves down.
+  let act = 0, actFor = '';
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function showActive() {
+    const el = app.querySelector('.scen-item.active');
+    if (el) el.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+  function curScreens() { return mode === 'shadow' ? SHSCREENS : SCREENS; }
+  function curPos() { return mode === 'shadow' ? spos : pos; }
+  function setPos(v) { if (mode === 'shadow') spos = v; else pos = v; }
+  function goTo(v) { trail.push(curPos()); setPos(v); }
+  // Back: to the screen you came from, or the one before if you came straight here. It cancels a pending auto-advance, so
+  // a quick Back right after answering isn't undone. From the keyboard, a multi-row screen opens on its last row.
+  function goBack(fromKey) {
+    clearTimeout(advT);
+    const to = trail.length ? trail.pop() : curPos() - 1;
+    if (to < 0) return;
+    const t = curScreens()[to];
+    setPos(to);
+    if (fromKey && t.kind === 'multi') { actFor = mode + ':' + to; act = multiRows(t).length - 1; }
+    save(); render(); if (fromKey && t.kind === 'multi') showActive();
+  }
+
+  function renderQuiz() {
+    const SC = curScreens(), p = curPos(), s = SC[p];
+    let body = '';
+    if (s.kind === 'conf') {
+      const cf = CONFLICTS[s.ci];
+      body = `<p class="scale-hint">Trade-off ${s.ci + 1} of 5. Pick the side you usually land on.<span class="kbd"> Press 1 to 5 or click. Backspace goes back.</span></p>
+        <p class="qtext">${esc(cf.q)}</p>
+        <div class="poles"><span>${esc(cf.left)}</span><span>${esc(cf.right)}</span></div>
+        ${miniOpts(cf.id, CONFLICT_SCALE.map((lab, v) => confOpt(cf, v)))}`;
+    } else if (s.kind === 'item') {
+      const it = BY_ID[s.id], S = SCALES[it.scale];
+      body = `<p class="scale-hint">${mode === 'shadow' ? 'Shadow check. ' : ''}${S.hint}<span class="kbd"> Press 1 to ${S.labels.length} or click. Backspace goes back.</span></p>
+        <p class="qtext">${esc(it.text)}</p>
+        <div class="opts">${singleOpts(it.id, S.labels)}</div>`;
+    } else {
+      const rows = multiRows(s);
+      let hint, prompt, row;
+      if (s.g === 'scen') { hint = `Scenario ${s.i + 1} of 2. Rate every option on its own; you can rate several as likely.`; prompt = SCENARIOS[s.i].prompt; row = it => `<p>${esc(it.text)}</p>${miniOpts(it.id, SCALES.l.labels)}`; }
+      else if (s.g === 'flav') {
+        const F = FLAVORS[s.i], strat = F.layer === 'Strategy', seq = FLAV_SEQ.filter(i => (FLAVORS[i].layer === 'Strategy') === strat);
+        const nth = `${strat ? 'Strategy' : 'Flavor'} ${seq.indexOf(s.i) + 1} of ${seq.length}: ${F.v}.`;
+        hint = F.scale === 'rd'
+          ? `${nth} Rate each reason on its own. If you rarely lie, "Never my reason" everywhere is a fine answer.`
+          : strat ? `${nth} This asks how you usually handle it. Rate how often you do each one. Several can be true.`
+          : `${nth} Rate each reason on its own. Several can be true.`;
+        prompt = F.stem; row = it => `<p>…${esc(it.text)}</p>${miniOpts(it.id, SCALES[it.scale].labels)}`;
+      }
+      const key = mode + ':' + p;
+      if (actFor !== key) { actFor = key; const i = rows.findIndex(r => !has(r.id)); act = i < 0 ? 0 : i; }
+      const n = SCALES[rows[act].scale].labels.length;
+      body = `<p class="scale-hint">${hint}<span class="kbd"> Keys 1 to ${n} answer the highlighted row, then move to the next one. ↑ and ↓ change rows, Enter goes on, and Backspace goes back.</span></p><p class="qtext">${esc(prompt)}</p><div>${rows.map((r, i) => `<div class="scen-item${i === act ? ' active' : ''}">${row(r)}</div>`).join('')}</div>`;
+    }
+    const dn = SC.map(screenDone), last = dn.every((x, i) => x || i === p) && (mode === 'shadow' || p === SC.length - 1 || skipDone);
+    const per = x => x.kind === 'multi' ? 5 : 1, done = SC.slice(0, p).reduce((n, x) => n + per(x), 0), total = SC.reduce((n, x) => n + per(x), 0);
+    // v7.20: when questions are still unanswered from an earlier version of the quiz (answered ones come after them), where
+    // this screen sits says little, so the count says how many are left and the bar shows how many are answered. The note
+    // shows on such a question, and stays while you answer it. Arriving at one scrolls to the top, so the note is seen.
+    const firstOpen = dn.indexOf(false), scattered = firstOpen >= 0 && firstOpen < dn.lastIndexOf(true);
+    const answered = SC.reduce((n, x, i) => n + (dn[i] ? per(x) : x.kind === 'multi' ? multiRows(x).filter(r => has(r.id)).length : 0), 0);
+    const here = mode + ':' + p, arrived = !dn[p] && dn.indexOf(true, p + 1) > p && gapFor !== here;
+    if (arrived) gapFor = here;
+    const countText = scattered ? `${total - answered} left` : per(s) > 1 ? `${done + 1}–${done + per(s)} of ${total}` : `${done + 1} of ${total}`;
+    app.innerHTML = `
+      <div class="progress"><span class="count">${mode === 'shadow' ? 'Shadow check · ' : ''}${countText}</span><div class="track"><span style="width:${100 * (scattered ? answered : done) / total}%"></span></div></div>
+      <div class="card">${gapFor === here ? '<p class="gapnote">The quiz has changed since you started, and this question still needs an answer.</p>' : ''}${body}
+        <div class="nav">
+          <button class="btn ghost" id="back" ${p === 0 && !trail.length ? 'disabled' : ''}>Back</button>
+          <button class="btn" id="next" ${screenDone(s) ? '' : 'disabled'}>${last ? 'See my results' : 'Next'}</button>
+        </div>
+      </div>
+      <button class="linkbtn" id="home">${mode === 'shadow' ? 'Back to results' : 'Save and exit'}</button>`;
+    if (arrived) window.scrollTo(0, 0);
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      ans[b.dataset.id] = +b.dataset.v; save();
+      if (s.kind === 'multi') { const rows = multiRows(s), i = rows.findIndex(r => r.id === b.dataset.id); if (i >= 0) act = Math.min(i + 1, rows.length - 1); }
+      const y = window.scrollY; renderQuiz(); window.scrollTo(0, y);
+      if (s.kind !== 'multi') { clearTimeout(advT); advT = setTimeout(next, 140); }
+      else { const f = app.querySelector(`.opt[data-id="${b.dataset.id}"][aria-pressed="true"]`); if (f) f.focus({ preventScroll: true }); }
+    });
+    document.getElementById('back').onclick = () => goBack(false);
+    document.getElementById('next').onclick = next;
+    document.getElementById('home').onclick = () => { clearTimeout(advT); mode = mode === 'shadow' ? 'results' : 'intro'; render(); };
+  }
+  function finish() {
+    resetNav(); example = false; shared = false; mode = 'results'; pruneRetired(); save();
+    render(); window.scrollTo(0, 0);
+  }
+  function next() {
+    clearTimeout(advT);
+    if (mode !== 'quiz' && mode !== 'shadow') return;
+    const SC = curScreens(), p = curPos();
+    if (!screenDone(SC[p])) return;
+    // An unanswered screen behind you (screens added or moved since you started) comes next once nothing ahead is left.
+    const back = () => { const bk = SC.findIndex(x => !screenDone(x)); if (bk >= 0) { goTo(bk); if (mode === 'quiz') skipDone = SC.some((x, i) => i > bk && screenDone(x)); save(); render(); } };
+    if (mode === 'shadow') { const nx = SC.findIndex((x, i) => i > p && !screenDone(x)); if (nx >= 0) { goTo(nx); save(); render(); } else if (shadowDone()) finish(); else back(); return; }
+    if (skipDone) {
+      const nx = SC.findIndex((x, i) => i > p && !screenDone(x));
+      if (nx >= 0) { goTo(nx); save(); render(); return; }
+      skipDone = false;
+      if (allDone()) { finish(); return; }
+      back(); return;
+    }
+    if (p < SC.length - 1) { goTo(p + 1); save(); render(); }
+    else if (allDone()) finish();
+    else back();
+  }
+  document.addEventListener('keydown', e => {
+    if ((mode !== 'quiz' && mode !== 'shadow') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const s = curScreens()[curPos()];
+    const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
+    // v7.19 (Damon, 2026-11-13): Backspace goes back to the previous question.
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (s.kind === 'multi' && act > 0) { act--; renderQuiz(); showActive(); return; }
+      goBack(true);
+      return;
+    }
+    if (e.key === 'Enter') { if (!onButton && screenDone(s)) { e.preventDefault(); next(); } return; }
+    const k = /^[1-9]$/.test(e.key) ? +e.key : 0;
+    if (s.kind === 'multi') {
+      const rows = multiRows(s);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        act = Math.max(0, Math.min(rows.length - 1, act + (e.key === 'ArrowDown' ? 1 : -1)));
+        renderQuiz(); showActive(); return;
+      }
+      const it = rows[act];
+      if (!it || !k || k > SCALES[it.scale].labels.length) return;
+      ans[it.id] = k - 1; save();
+      const wasLast = act === rows.length - 1;
+      if (!wasLast) act++;
+      renderQuiz(); showActive();
+      if (wasLast && screenDone(s)) document.getElementById('next').focus({ preventScroll: true });
+      return;
+    }
+    const id = s.kind === 'conf' ? CONFLICTS[s.ci].id : s.id;
+    const n = s.kind === 'conf' ? 5 : SCALES[BY_ID[id].scale].labels.length;
+    if (k >= 1 && k <= n) { ans[id] = k - 1; save(); renderQuiz(); clearTimeout(advT); advT = setTimeout(next, 140); }
+  });
+
+  // Tapping Virtue, Motive or Strategy anywhere on the results shows what it means, in the nearest box; tapping it again hides it.
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.laybtn'); if (!b) return;
+    const wrap = b.closest('.laywrap'), box = wrap && wrap.querySelector('.layhelp'); if (!box) return;
+    const L = b.dataset.layer;
+    if (!box.hidden && box.dataset.layer === L) { box.hidden = true; return; }
+    box.dataset.layer = L; box.innerHTML = `<b>${L}.</b> ${esc(LAYER_HELP[L])}`; box.hidden = false;
+  });
+
+  // v7.19: the box that shows a number's data-tip. A mouse shows it on hover. A tap shows or hides it, except on numbers
+  // inside a button or a summary, where a tap does that control's job. It follows its number on scroll, and Escape or
+  // a re-render hides it.
+  let tipEl = null, tipFor = null, lastPointer = 'mouse';
+  function hideTip() { if (tipEl) tipEl.hidden = true; if (tipFor) tipFor.removeAttribute('aria-describedby'); tipFor = null; }
+  function placeTip() {
+    if (!tipFor || !tipEl) return;
+    if (!document.body.contains(tipFor)) { hideTip(); return; }
+    // A lancet light's group also holds its whole picture, clipped to the arch, so the tip sits over the arch itself.
+    const r = (tipFor.querySelector(':scope > .ln-lead') || tipFor).getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, bw = tipEl.offsetWidth, bh = tipEl.offsetHeight;
+    const x = Math.max(8, Math.min(vw - bw - 8, r.left + r.width / 2 - bw / 2));
+    let y = r.top - bh - 8; if (y < 8) y = r.bottom + 8; if (y + bh > vh - 8) y = Math.max(8, vh - bh - 8);
+    tipEl.style.left = Math.round(x) + 'px'; tipEl.style.top = Math.round(y) + 'px';
+  }
+  function showTip(t) {
+    if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tipbox'; tipEl.id = 'tipbox'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+    if (tipFor && tipFor !== t) tipFor.removeAttribute('aria-describedby');
+    tipEl.textContent = t.getAttribute('data-tip'); tipEl.hidden = false; tipFor = t; t.setAttribute('aria-describedby', 'tipbox');
+    placeTip();
+  }
+  const tipOf = n => n && n.closest ? n.closest('[data-tip]') : null;
+  document.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const t = tipOf(e.target); if (t) { if (t !== tipFor) showTip(t); } else if (tipFor) hideTip(); });
+  document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !e.relatedTarget) hideTip(); });
+  document.addEventListener('click', e => {
+    if (lastPointer === 'mouse') return;
+    const t = tipOf(e.target), ctl = e.target.closest && e.target.closest('button, a, summary, input, label');
+    if (!t || ctl) { hideTip(); return; }
+    if (t === tipFor) hideTip(); else showTip(t);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  window.addEventListener('scroll', () => { if (tipFor) placeTip(); }, { passive: true });
+  window.addEventListener('resize', () => { if (tipFor) placeTip(); });
+
+  // Standalone: the image downloads straight from the browser.
+  function getDownloads() {
+    return Promise.resolve({ save: async ({ filename, data }) => {
+      const u = URL.createObjectURL(data), a = document.createElement('a');
+      a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 5000);
+    } });
+  }
+
+  // Shareable summary image: everything on the results page except the question-by-question breakdown.
+  async function resultImage(sc, id) {
+    try { await document.fonts.ready; } catch (e) {}
+    const P = { bg: '#f3f4f7', card: '#ffffff', ink: '#1a1c23', muted: '#5b6170', line: '#dcdfe6', soft: '#eceef3',
+      W: '#c9a53a', U: '#2d6db3', B: '#4b3f58', R: '#c23f2e', G: '#2e7b49' };
+    const DISP = '"Marcellus", "Times New Roman", serif', SANS = '"IBM Plex Sans", system-ui, sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
+    const Wd = 1080, X0 = 60, X1 = Wd - 60;
+    const cv = document.createElement('canvas'); cv.width = Wd * 2; cv.height = 5200 * 2;
+    const ctx = cv.getContext('2d'); ctx.scale(2, 2);
+    ctx.fillStyle = P.bg; ctx.fillRect(0, 0, Wd, 5200);
+    const font = (sz, fam, wt) => { ctx.font = `${wt || 400} ${sz}px ${fam}`; };
+    const text = (t, x, y, sz, fam, color, opts) => { font(sz, fam, opts && opts.wt); ctx.fillStyle = color; ctx.textAlign = (opts && opts.align) || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, x, y); };
+    const wrap = (t, x, y, maxW, sz, fam, color, lh) => {
+      font(sz, fam); const words = t.split(' '); let line = '', yy = y;
+      words.forEach(w => { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { text(line, x, yy, sz, fam, color); line = w; yy += lh; } else line = test; });
+      if (line) { text(line, x, yy, sz, fam, color); yy += lh; }
+      return yy;
+    };
+    const rr = (x, y, w, h, r, fill, alpha) => { ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.fillStyle = fill; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); ctx.restore(); };
+    const dot = (x, y, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+    const heading = (t, y) => { text(t, X0, y, 30, DISP, P.ink); return y + 22; };
+    const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+    const washC = id.ks.length ? id.ks.map(k => P[k]) : [P.muted];
+    [[0, 0, 760, washC[0], 0.2], [Wd, 420, 620, washC[1] || washC[0], 0.16]].forEach(([wx, wy, wr, col, a]) => {
+      const gr = ctx.createRadialGradient(wx, wy, 0, wx, wy, wr); gr.addColorStop(0, rgba(col, a)); gr.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, Wd, 900);
+    });
+    // wheel: W at the top, then U, B, R, G clockwise; each point is that color's own score
+    const wcx = X1 - 170, wcy = 236, WR = 112, ang = i => (-90 + 72 * i) * Math.PI / 180;
+    const wpt = (i, r) => [wcx + r * Math.cos(ang(i)), wcy + r * Math.sin(ang(i))];
+    const ipal = Object.assign({}, GLASS_LIGHT, { glow: hexRgb(P[id.ks[0] || topColor(sc)]) });
+    COLORS.forEach(c => { ipal[c.k] = hexRgb(P[c.k]); });
+    drawWindow(ctx, wcx, wcy, WR, sc, ipal, hashStr(encode()), 1);
+    COLORS.forEach((c, i) => {
+      const on = id.ks.includes(c.k), [ox, oy] = wpt(i, WR * 1.21), [lx, ly] = wpt(i, WR * 1.55);
+      dot(ox, oy, on ? 15 : 12, P.card); dot(ox, oy, on ? 12 : 9, P[c.k]);
+      text(String(Math.round(sc[c.k].score)), lx, ly + 2, 24, MONO, on ? P.ink : P.muted, { align: 'center', wt: 500 });
+      text(c.name, lx, ly + 20, 14, SANS, P.muted, { align: 'center' });
+    });
+    let y = 84;
+    text('FIVE COLORS QUIZ', X0, y, 16, SANS, P.muted, { wt: 600 });
+    y += 66; text(id.title, X0, y, 64, DISP, P.ink);
+    y += 20; y = wrap(id.sub, X0, y + 18, X1 - X0 - 400, 22, SANS, P.muted, 30);
+    id.ks.forEach((k, i) => dot(X0 + 10 + i * 30, y + 6, 10, P[k])); if (id.ks.length) y += 30;
+    y = Math.max(y, wcy + WR * 1.55 + 10);
+    // summary
+    y += 30; y = heading('In brief', y); y += 4;
+    summaryParas(sc).forEach(t => { y = wrap(t, X0, y + 10, X1 - X0, 19, SANS, P.ink, 28); y += 6; });
+    // bars
+    y += 30; y = heading('Your five colors', y);
+    const bx = X0 + 120, bw = X1 - 120 - bx;
+    COLORS.forEach(c => {
+      y += 26; const s = sc[c.k].score;
+      text(c.name, X0, y + 22, 22, SANS, P.ink, { wt: 600 });
+      rr(bx, y, bw, 32, 5, P.soft);
+      if (s > 0) rr(bx, y, bw * Math.min(100, s) / 100, 32, 5, P[c.k], id.ks.includes(c.k) ? 1 : 0.5);
+      
+      text(String(Math.round(s)), X1, y + 20, 26, MONO, P.ink, { align: 'right', wt: 500 });
+      text(band(s), X1, y + 40, 14, SANS, P.muted, { align: 'right' });
+      y += 36;
+    });
+    y += 30; y = wrap(`Color identity: your top color plus any within ${NEAR} points of it (if ${FLOOR} or more); Gold when all five are within ${NEAR} points of each other and at ${GOLD_AT} or above. Each bar is scored on its own: the average of its three layers, plus up to ${2 * CONF_PTS} points from its two trade-offs, up to 100.`, X0, y, X1 - X0, 15, SANS, P.muted, 22) - 22;
+    // grids
+    const cw = (X1 - X0 - 190) / 5, gx = X0 + 190;
+    const grid = (rows, maxV) => {
+      y += 18; COLORS.forEach((c, i) => text(c.name, gx + i * cw + cw / 2, y, 15, SANS, P.muted, { align: 'center', wt: 600 })); y += 12;
+      rows.forEach(r => {
+        text(r.label, X0, y + 30, 18, SANS, P.ink, { wt: 600 });
+        if (r.sub) text(r.sub, X0, y + 50, 13, SANS, P.muted);
+        r.vals.forEach((v, i) => {
+          const c = COLORS[i], x = gx + i * cw + 4;
+          rr(x, y, cw - 8, 56, 8, P.soft);
+          rr(x, y, cw - 8, 56, 8, P[c.k], 0.08 + 0.5 * Math.abs(v) / maxV);
+          text((v < 0 ? '−' : '') + Math.abs(Math.round(v)), x + (cw - 8) / 2, y + 36, 22, MONO, P.ink, { align: 'center' });
+        });
+        y += 64;
+      });
+    };
+    y += 64; y = heading('Virtues, motives and strategies', y);
+    const topBy = li => COLORS.reduce((m, c) => sc[c.k].facets[li].score > sc[m.k].facets[li].score ? c : m, COLORS[0]);
+    y = wrap(`Strongest virtues: ${topBy(0).name}. Strongest motives: ${topBy(1).name}. Strongest strategies: ${topBy(2).name}.`, X0, y + 14, X1 - X0, 18, SANS, P.ink, 26);
+    grid(LAYERS.map((L, li) => ({ label: L, vals: COLORS.map(c => sc[c.k].facets[li].score) })), 100);
+    y += 40; y = heading('Virtue flavors', y);
+    const flavGrid = strat => grid(flavRows(ans, strat).map(([f, fi]) => {
+      const S = SCALES[f.scale || 'r'], vals = COLORS.map(c => S.vals[ans['F' + (fi + 1) + c.k]]), mx = Math.max(...S.vals);
+      const top = Math.max(...vals), tops = COLORS.filter((c, i) => vals[i] === top && top >= mx / 2).map(c => c.name);
+      return { label: f.v, sub: tops.length ? tops.join(', ') : strat ? 'No strong lean' : 'No strong flavor', vals };
+    }), strat ? 4 : 3);
+    y = wrap('The reason behind each virtue, by color. −1 is a bad reason, 3 is mostly my reason.', X0, y + 14, X1 - X0, 16, SANS, P.muted, 24);
+    flavGrid(false);
+    y += 40; y = heading('Strategy flavors', y);
+    y = wrap([...LATE].every(has) ? 'How you win people over, how you handle being wronged, and why you are dishonest, by color: 0 never to 4 most often.' : 'Your reasons for being dishonest, by color: 0 never to 4 often. This result is from before the other strategy screens.', X0, y + 14, X1 - X0, 16, SANS, P.muted, 24);
+    flavGrid(true);
+    // ways to grow: each color's step for its lowest layer
+    y += 40; y = heading('Ways to grow', y);
+    y += 10;
+    COLORS.forEach(c => {
+      const minL = lowestLayer(sc[c.k].facets), minS = sc[c.k].facets[LAYERS.indexOf(minL)].score;
+      y += 34; dot(X0 + 9, y - 7, 9, P[c.k]); text(c.name, X0 + 28, y, 20, SANS, P.ink, { wt: 600 });
+      y = wrap(`Start with ${minL}: ${growStep(c.k, minL, minS)}`, X0 + 150, y, X1 - X0 - 150, 19, SANS, P.ink, 26) - 26;
+    });
+    // shadow
+    if (shadowShown()) {
+      y += 54; y = heading('Shadow: too much, and under stress', y);
+      COLORS.forEach(c => {
+        y += 20; const s = shadowScore(ans, c.k);
+        text(c.name, X0, y + 18, 18, SANS, P.ink, { wt: 600 });
+        rr(bx, y, bw, 22, 4, P.soft); if (s > 0) rr(bx, y, bw * s / 100, 22, 4, P[c.k], 0.55);
+        text(String(Math.round(s)), X1, y + 18, 20, MONO, P.ink, { align: 'right' });
+        y += 26;
+      });
+    }
+    // conflicts
+    y += 54; y = heading('Where you stand on each conflict', y);
+    CONFLICTS.forEach(cf => {
+      const v = ans[cf.id], a = cf.pair[0], b = cf.pair[1];
+      y += 40; text(cf.gist, X0, y, 15, SANS, P.muted, { wt: 600 });
+      if (typeof v === 'number') text(confPtsText(cf, v), X1, y, 15, SANS, P.muted, { align: 'right' });
+      y += 30; const cx = Wd / 2 - 80;
+      text(cf.left, cx - 24, y + 6, 17, SANS, P.ink, { align: 'right' }); text(cf.right, cx + 184, y + 6, 17, SANS, P.ink);
+      for (let i = 0; i < 5; i++) {
+        const col = i < 2 ? P[a] : i > 2 ? P[b] : P.muted;
+        if (i === v) dot(cx + i * 40, y, 11, col); else { ctx.strokeStyle = P.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + i * 40, y, 7, 0, Math.PI * 2); ctx.stroke(); }
+      }
+    });
+    y += 60; text('Scored on an absolute scale: each color is measured on its own, not against other people.', X0, y, 15, SANS, P.muted);
+    y += 40;
+    const out = document.createElement('canvas'); out.width = Wd * 2; out.height = Math.ceil(y) * 2;
+    out.getContext('2d').drawImage(cv, 0, 0);
+    return await new Promise((res, rej) => out.toBlob(bl => bl ? res(bl) : rej(new Error('toBlob failed')), 'image/png'));
+  }
+
+  // Stained glass. Each color has its own picture, made from shades of that color: White a sun, Blue waves under a falling
+  // drop, Black a crescent moon and stars over dark hills, Red a fire, Green a tree. In the rose window each color's wedge
+  // holds its picture pointing outward, lit from the center out to that color's score (100 = the rim); past the score
+  // the same glass sits unlit and dark. The Grow cards show the same picture across three lancet lights.
+  // Pictures are drawn in a local frame: x across, y outward from the center (0) to the rim (1), so the wedge at y
+  // is about 1.45y wide. The same drawing feeds the canvas window and the SVG lancets.
+  const GLASS_LIGHT = { clear: [236, 239, 244], lead: [42, 38, 50], dim: [44, 47, 58], dimBy: .5 };
+  const GLASS_DARK = { clear: [46, 50, 60], lead: [7, 8, 11], dim: [14, 16, 21], dimBy: .62 };
+  const GLASS_HI = { W: [255, 244, 214], R: [255, 209, 102] }; // warm highlights for the sun and the fire
+  function hashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function hexRgb(h) { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16) || 0; return [n >> 16, (n >> 8) & 255, n & 255]; }
+  const mixRgb = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgbCss = (c, a) => a == null ? `rgb(${c.join(',')})` : `rgba(${c.join(',')},${a})`;
+  // the five shades of one color (the lancets' CSS uses the same mixes)
+  const ramp = (base, k) => { const hi = GLASS_HI[k] || [255, 255, 255]; return { pale: mixRgb(base, hi, .62), light: mixRgb(base, hi, .32), base, dark: mixRgb(base, [0, 0, 0], .28), deep: mixRgb(base, [0, 0, 0], .5) }; };
+  const circ = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const poly = (p, pts) => { pts.forEach(([x, y], i) => i ? p.L(x, y) : p.M(x, y)); p.Z(); };
+  const star4 = (p, x, y, s) => poly(p, [[x, y + s], [x + .26 * s, y + .26 * s], [x + s, y], [x + .26 * s, y - .26 * s], [x, y - s], [x - .26 * s, y - .26 * s], [x - s, y], [x - .26 * s, y + .26 * s]]);
+  function crescent(p, x1, y1, r1, x2, y2, r2) {
+    // the part of circle 1 outside circle 2, traced as one outline
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+    const mx = x1 + a * dx / d, my = y1 + a * dy / d, P = [mx + h * dy / d, my - h * dx / d], Q = [mx - h * dy / d, my + h * dx / d];
+    const ang = (cx, cy, q) => Math.atan2(q[1] - cy, q[0] - cx), TAU = Math.PI * 2;
+    let a0 = ang(x1, y1, P), a1 = ang(x1, y1, Q); if (a1 > a0) a1 -= TAU; // the long way round circle 1, away from circle 2
+    let b0 = ang(x2, y2, Q), b1 = ang(x2, y2, P); if (b1 < b0) b1 += TAU;  // back along circle 2, inside circle 1
+    poly(p, circ(x1, y1, r1, a0, a1, 28).concat(circ(x2, y2, r2, b0, b1, 20)));
+  }
+  function wave(p, y0, amp, freq, phase) { const pts = []; for (let x = -1; x <= 1.001; x += .05) pts.push([x, y0 + amp * Math.sin(2 * Math.PI * freq * x + phase)]); poly(p, pts.concat([[1, -.2], [-1, -.2]])); }
+  const MOTIF = {
+    W: { bg: 'dark', pieces: [
+      ...Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6, long = k % 2 === 0, hw = (long ? 8 : 7) * Math.PI / 180, r0 = .145, r1 = long ? .34 : .255;
+        return [long ? 'light' : 'base', p => poly(p, [[r0 * Math.cos(a - hw), .6 + r0 * Math.sin(a - hw)], [r1 * Math.cos(a), .6 + r1 * Math.sin(a)], [r0 * Math.cos(a + hw), .6 + r0 * Math.sin(a + hw)]])]; }),
+      ['pale', p => p.circle(0, .6, .15)],
+      ['light', p => p.circle(0, .6, .085)],
+    ] },
+    U: { bg: 'pale', pieces: [
+      ['base', p => { p.M(0, .975); p.C(.035, .925, .07, .9, .07, .855); p.C(.07, .815, .04, .79, 0, .79); p.C(-.04, .79, -.07, .815, -.07, .855); p.C(-.07, .9, -.035, .925, 0, .975); p.Z(); }],
+      ['light', p => wave(p, .7, .03, 2.4, 0)],
+      ['base', p => wave(p, .56, .03, 2.4, 2.1)],
+      ['dark', p => wave(p, .42, .03, 2.4, 4.2)],
+      ['deep', p => wave(p, .28, .025, 2.4, .9)],
+    ] },
+    B: { bg: 'dark', pieces: [
+      ['pale', p => crescent(p, .02, .67, .155, .09, .71, .13)],
+      ['light', p => star4(p, -.25, .58, .055)],
+      ['light', p => star4(p, .27, .86, .045)],
+      ['light', p => star4(p, -.11, .9, .035)],
+      ['light', p => star4(p, .26, .5, .03)],
+      ['deep', p => { p.M(-1, -.2); p.L(-1, .3); p.Q(-.5, .44, -.18, .36); p.Q(.12, .27, .4, .4); p.Q(.7, .5, 1, .32); p.L(1, -.2); p.Z(); }],
+      ['base', p => { p.M(-1, -.2); p.L(-1, .2); p.Q(-.35, .3, 0, .22); p.Q(.35, .14, 1, .24); p.L(1, -.2); p.Z(); }],
+    ] },
+    R: { bg: 'deep', pieces: [
+      ['light', p => { p.M(-.2, .28); p.C(-.33, .45, -.2, .56, -.31, .76); p.C(-.14, .65, -.05, .5, -.07, .28); p.Z(); }],
+      ['light', p => { p.M(.07, .3); p.C(.08, .48, .2, .57, .31, .7); p.C(.25, .56, .35, .44, .21, .3); p.Z(); }],
+      ['base', p => { p.M(-.16, .14); p.C(-.25, .42, -.03, .5, -.09, .72); p.C(-.11, .82, -.03, .88, 0, .97); p.C(.05, .86, .16, .76, .1, .6); p.C(.07, .5, .25, .4, .16, .14); p.Z(); }],
+      ['pale', p => { p.M(-.08, .14); p.C(-.12, .36, 0, .42, -.03, .65); p.C(.05, .55, .12, .42, .08, .14); p.Z(); }],
+      ['pale', p => star4(p, -.21, .88, .03)],
+      ['pale', p => star4(p, .19, .9, .025)],
+    ] },
+    G: { bg: 'pale', pieces: [
+      ['dark', p => { p.M(-1, -.2); p.L(-1, .2); p.Q(0, .3, 1, .2); p.L(1, -.2); p.Z(); }],
+      ['deep', p => poly(p, [[-.025, .5], [-.14, .62], [-.115, .645], [-.012, .545]])],
+      ['deep', p => poly(p, [[.025, .47], [.15, .58], [.125, .605], [.012, .515]])],
+      ['deep', p => { p.M(-.1, .2); p.Q(-.045, .25, -.04, .35); p.C(-.032, .45, -.036, .52, -.026, .6); p.L(.026, .6); p.C(.036, .52, .032, .45, .04, .35); p.Q(.045, .25, .1, .2); p.Z(); }],
+      ['dark', p => p.circle(-.11, .855, .095)],
+      ['dark', p => p.circle(.11, .855, .095)],
+      ['light', p => p.circle(-.175, .66, .11)],
+      ['light', p => p.circle(.175, .66, .11)],
+      ['base', p => p.circle(0, .74, .155)],
+      ['light', p => p.circle(0, .905, .065)],
+    ] },
+  };
+  // A pen draws a picture through T, which maps the local frame to the target (canvas or SVG user space).
+  function canvasPen(ctx, T, s) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const at = (x, y) => { const q = T(x, y); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); return q; };
+    return {
+      begin() { ctx.beginPath(); x0 = y0 = Infinity; x1 = y1 = -Infinity; },
+      box: () => [x0, y0, x1, y1],
+      M: (x, y) => ctx.moveTo(...at(x, y)), L: (x, y) => ctx.lineTo(...at(x, y)), Z: () => ctx.closePath(),
+      Q: (a, b, x, y) => ctx.quadraticCurveTo(...at(a, b), ...at(x, y)),
+      C: (a, b, c, d, x, y) => ctx.bezierCurveTo(...at(a, b), ...at(c, d), ...at(x, y)),
+      circle(x, y, r) { const [X, Y] = at(x, y); at(x - r, y - r); at(x + r, y + r); ctx.moveTo(X + r * s, Y); ctx.arc(X, Y, r * s, 0, Math.PI * 2); },
+    };
+  }
+  function svgPath(T, s, draw) {
+    const f = n => n.toFixed(1), out = [], at = (x, y) => T(x, y).map(f).join(',');
+    draw({
+      M: (x, y) => out.push('M' + at(x, y)), L: (x, y) => out.push('L' + at(x, y)), Z: () => out.push('Z'),
+      Q: (a, b, x, y) => out.push('Q' + at(a, b) + ' ' + at(x, y)),
+      C: (a, b, c, d, x, y) => out.push('C' + at(a, b) + ' ' + at(c, d) + ' ' + at(x, y)),
+      circle(x, y, r) { const [X, Y] = T(x, y), rr = f(r * s); out.push(`M${f(X + r * s)},${f(Y)}A${rr},${rr} 0 1 0 ${f(X - r * s)},${f(Y)}A${rr},${rr} 0 1 0 ${f(X + r * s)},${f(Y)}Z`); },
+    });
+    return out.join('');
+  }
+  // background panes behind each picture: bands out from the center, split across
+  const BANDS = [.085, .3, .55, .8, 1], BAND_SPLITS = [1, 2, 2, 3];
+  const glassLayouts = new Map();
+  function glassLayout(seed) {
+    if (glassLayouts.has(seed)) return glassLayouts.get(seed);
+    const r = rng(seed | 0), L = COLORS.map(() => BAND_SPLITS.map(n => ({ n, tones: Array.from({ length: n }, () => (r() - .5) * 2), tex: Math.floor(r() * 2147483646) + 1 })));
+    glassLayouts.set(seed, L);
+    return L;
+  }
+  // pal: GLASS_LIGHT or GLASS_DARK plus rgb arrays for W U B R G and glow (the color that haloes the window).
+  // reach: 0-1, for the light spreading out on the first view.
+  function drawWindow(ctx, cx, cy, R, sc, pal, seed, reach) {
+    const L = glassLayout(seed), lw = Math.max(1, R * .016), D2R = Math.PI / 180, TAU = Math.PI * 2, panes = [];
+    const pane = (ri, ro, a0, a1) => { ctx.beginPath(); if (ri < .5) { ctx.moveTo(cx, cy); ctx.arc(cx, cy, ro, a0, a1); } else { ctx.arc(cx, cy, ro, a0, a1); ctx.arc(cx, cy, ri, a1, a0, true); } ctx.closePath(); };
+    const shade = (c, t) => mixRgb(c, t > 0 ? [255, 255, 255] : [0, 0, 0], Math.min(1, Math.abs(t)));
+    ctx.save();
+    ctx.shadowColor = rgbCss(pal.glow, .55); ctx.shadowBlur = R * .2;
+    ctx.beginPath(); ctx.arc(cx, cy, R + lw * 2, 0, TAU); ctx.fillStyle = rgbCss(pal.lead); ctx.fill();
+    ctx.restore();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    COLORS.forEach((c, i) => {
+      const th = (-90 + 72 * i) * D2R, a = th - 36 * D2R, ox = Math.cos(th), oy = Math.sin(th), tx = -oy, ty = ox;
+      const T = (x, y) => [cx + R * (y * ox + x * tx), cy + R * (y * oy + x * ty)], tones = ramp(pal[c.k], c.k), m = MOTIF[c.k];
+      ctx.save(); pane(0, R, a, a + 72 * D2R); ctx.clip();
+      // background panes, with a little texture, then their lead
+      const own = [];
+      L[i].forEach((band, j) => {
+        for (let q = 0; q < band.n; q++) {
+          const a0 = a + q / band.n * 72 * D2R, a1 = a + (q + 1) / band.n * 72 * D2R, r0 = j ? BANDS[j] * R : 0, r1 = BANDS[j + 1] * R;
+          pane(r0, r1, a0, a1); ctx.fillStyle = rgbCss(shade(tones[m.bg], band.tones[q] * .07)); ctx.fill();
+          own.push([r0, r1, a0, a1, band.tex + q * 7919]);
+        }
+      });
+      if (reach >= 1) own.forEach(([ri, ro, a0, a1, tx2]) => {
+        const rr = rng(tx2); ctx.save(); pane(ri, ro, a0, a1); ctx.clip();
+        for (let q = 0; q < 5; q++) {
+          const an = a0 + rr() * (a1 - a0), rad = ri + rr() * (ro - ri);
+          ctx.fillStyle = rr() < .55 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.07)';
+          ctx.beginPath(); ctx.ellipse(cx + rad * Math.cos(an), cy + rad * Math.sin(an), R * (.02 + rr() * .05), R * (.005 + rr() * .012), rr() * Math.PI, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      });
+      ctx.strokeStyle = rgbCss(pal.lead); ctx.lineWidth = lw * .8;
+      own.forEach(([ri, ro, a0, a1]) => { pane(ri, ro, a0, a1); ctx.stroke(); });
+      // the picture: each piece glows a little toward its middle
+      const pen = canvasPen(ctx, T, R);
+      m.pieces.forEach(([tone, draw]) => {
+        pen.begin(); draw(pen);
+        const [x0, y0, x1, y1] = pen.box(), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, rad = Math.max(4, Math.hypot(x1 - x0, y1 - y0) * .6), col = tones[tone];
+        const g = ctx.createRadialGradient(mx, my, 0, mx, my, rad); g.addColorStop(0, rgbCss(shade(col, .16))); g.addColorStop(1, rgbCss(shade(col, -.08)));
+        ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = lw * .85; ctx.stroke();
+      });
+      // past the score the glass is unlit
+      const s = Math.max(0, Math.min(1, sc[c.k].score / 100)) * reach * R;
+      if (s < R - .5) { pane(s, R, a, a + 72 * D2R); ctx.fillStyle = rgbCss(pal.dim, pal.dimBy); ctx.fill(); }
+      if (s > R * .09 && s < R - .5) { ctx.beginPath(); ctx.arc(cx, cy, s, a, a + 72 * D2R); ctx.lineWidth = lw * 1.3; ctx.strokeStyle = rgbCss(mixRgb(pal.lead, tones.pale, .25)); ctx.stroke(); }
+      ctx.restore();
+    });
+    // light coming through from the upper left
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+    const gl = ctx.createRadialGradient(cx - R * .3, cy - R * .4, 0, cx - R * .3, cy - R * .4, R * 1.5);
+    gl.addColorStop(0, 'rgba(255,255,255,.14)'); gl.addColorStop(.55, 'rgba(255,255,255,.02)'); gl.addColorStop(1, 'rgba(0,0,0,.1)');
+    ctx.fillStyle = gl; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R); ctx.restore();
+    // stone tracery between the colors, the rim, and a jewel at the center
+    ctx.strokeStyle = rgbCss(pal.lead); ctx.lineWidth = lw * 2.4;
+    COLORS.forEach((c, i) => { const an = (-126 + 72 * i) * D2R; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(an), cy + R * Math.sin(an)); ctx.stroke(); });
+    ctx.lineWidth = lw * 3.4; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    ctx.lineWidth = lw; ctx.strokeStyle = rgbCss(mixRgb(pal.lead, pal.clear, .45)); ctx.beginPath(); ctx.arc(cx, cy, R + lw * 3.2, 0, TAU); ctx.stroke();
+    ctx.fillStyle = rgbCss(pal.lead); ctx.beginPath(); ctx.arc(cx, cy, R * .09, 0, TAU); ctx.fill();
+    const jg = ctx.createRadialGradient(cx - R * .015, cy - R * .02, 0, cx, cy, R * .055);
+    jg.addColorStop(0, rgbCss(shade(pal.glow, .45))); jg.addColorStop(1, rgbCss(pal.glow));
+    ctx.fillStyle = jg; ctx.beginPath(); ctx.arc(cx, cy, R * .055, 0, TAU); ctx.fill();
+  }
+  const topColor = sc => COLORS.reduce((m, c) => sc[c.k].score > sc[m.k].score ? c : m, COLORS[0]).k;
+  // the page's window, in the viewer's theme
+  let glassState = null, glassAnim = 0, glassWired = false;
+  function glassPalette() {
+    const cs = getComputedStyle(document.documentElement), v = n => hexRgb(cs.getPropertyValue(n) || '#888888');
+    const bg = v('--bg'), dark = bg[0] + bg[1] + bg[2] < 300;
+    const pal = Object.assign({}, dark ? GLASS_DARK : GLASS_LIGHT);
+    COLORS.forEach(c => { pal[c.k] = v('--' + c.k.toLowerCase()); });
+    pal.glow = pal[glassState ? glassState.glow : 'U'];
+    return pal;
+  }
+  function paintGlass(reach) {
+    const cv = document.querySelector('canvas.glass'); if (!cv || !glassState) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    drawWindow(ctx, w * 195 / 390, h * 174 / 322, w * 100 / 390, glassState.sc, glassPalette(), glassState.seed, reach == null ? 1 : reach);
+  }
+  function animateGlass() {
+    cancelAnimationFrame(glassAnim); const t0 = performance.now(), D = 1400;
+    const step = now => { const k = Math.min(1, (now - t0) / D); paintGlass(1 - Math.pow(1 - k, 3)); if (k < 1) glassAnim = requestAnimationFrame(step); };
+    glassAnim = requestAnimationFrame(step);
+  }
+  function wireGlass() {
+    if (glassWired) return; glassWired = true;
+    let raf = 0; const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => paintGlass()); };
+    window.addEventListener('resize', again);
+    try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again); } catch (e) {}
+    try { new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+  }
+  // Growth arc: the color's picture across a stepped triple lancet, one light per layer. Each light shows the next slice
+  // of the picture (the stone between lights hides nothing), lit from the sill up to that layer's score and dark above
+  // it. The light to start with glows, with light rising above its level.
+  function lancetsSvg(c, fs, startL, tipFn) {
+    const W = 30, G = 10, X = 6, BOT = 138, S = 95, f = n => n.toFixed(1), m = MOTIF[c.k];
+    const arch = (x, top) => { const sp = top + .866 * W; return `M${x},${BOT} L${x},${f(sp)} A${W},${W} 0 0 1 ${f(x + W / 2)},${top} A${W},${W} 0 0 1 ${x + W},${f(sp)} L${x + W},${BOT} Z`; };
+    const lattice = x => [-60, -30, 0, 30, 60, 90, 120, 150].map(o => `M${x},${o} l${W},${W} M${x},${o + W} l${W},-${W}`).join(' ');
+    const lights = LAYERS.map((L, li) => {
+      const x = X + li * (W + G), top = li === 1 ? 22 : 40, p = Math.max(0, Math.min(1, fs[li].score / 100)), id = `ln-${c.k}-${li}`;
+      const T = (mx, my) => [x + W / 2 + S * (mx - (li - 1) * W / S), BOT - S * my];
+      return { L, li, x, top, id, T, d: arch(x, top), y: BOT - p * (BOT - top), start: L === startL };
+    });
+    return `<svg class="lancets" viewBox="0 0 122 178" style="--hi:${c.k === 'W' ? '#fff4d6' : c.k === 'R' ? '#ffd166' : '#fff'}" role="img" aria-label="${c.name}'s picture in three lights, lit to each layer's score: ${LAYERS.map((L, li) => L + ' ' + Math.round(fs[li].score)).join(', ')}. ${startL} is where to start.">
+      <defs>${lights.map(l => `<clipPath id="${l.id}"><path d="${l.d}"></path></clipPath>`).join('')}
+        <linearGradient id="ln-${c.k}-rise" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="ln-r0"></stop><stop offset="1" class="ln-r1"></stop></linearGradient></defs>
+      ${lights.map(l => `<g class="ln-light"${tipFn ? ` data-tip="${esc(tipFn(l.li))}"` : ''}>${l.start ? `<path class="ln-glow" d="${l.d}"></path>` : ''}
+      <g clip-path="url(#${l.id})">
+        <rect class="mt-${m.bg}" x="${l.x}" y="0" width="${W}" height="${BOT}"></rect>
+        <path class="ln-quarry" d="${lattice(l.x)}"></path>
+        ${m.pieces.map(([tone, draw]) => `<path class="mt mt-${tone}" d="${svgPath(l.T, S, draw)}"></path>`).join('')}
+        <rect class="ln-dim" x="${l.x}" y="0" width="${W}" height="${f(l.y)}"></rect>
+        ${l.start ? `<rect x="${l.x}" y="${f(l.y - 34)}" width="${W}" height="34" fill="url(#ln-${c.k}-rise)"></rect>` : ''}
+        <rect class="ln-shine" x="${l.x}" y="0" width="${W / 2}" height="${BOT}"></rect>
+        ${[.25, .5, .75].map(q => `<line class="ln-bar" x1="${l.x}" x2="${l.x + W}" y1="${f(BOT - q * (BOT - l.top))}" y2="${f(BOT - q * (BOT - l.top))}"></line>`).join('')}
+      </g>
+      <path class="ln-lead" d="${l.d}"></path>
+      <text class="ln-name${l.start ? ' on' : ''}" x="${l.x + W / 2}" y="154" text-anchor="middle">${l.L}</text>
+      <text class="ln-score" x="${l.x + W / 2}" y="170" text-anchor="middle">${Math.round(fs[l.li].score)}</text></g>`).join('')}
+    </svg>`;
+  }
+  // Embracing the shadow: a leaded glass panel. Since v7.18 (Damon, 2026-11-13) a figure in your top color kneels and wraps
+  // its arms around a child, your shadow, seen from behind: dark glass in the color of your highest shadow score, a little bigger the higher it scores.
+  function shadowFigureSvg(meK, shK, shS) {
+    const S = 1.34, kc = .9 + .16 * Math.max(0, Math.min(100, shS)) / 100, me = CBY[meK].css, sh = CBY[shK].css;
+    const ARCH = 'M-112,10 L-112,-106 A230,230 0 0 1 0,-150 A230,230 0 0 1 112,-106 L112,10 Z';
+    const CX = 6, f = n => n.toFixed(1), c = (x, y) => f(CX + (x - CX) * kc) + ',' + f(y * kc);
+    // The grown-up kneels facing us, head tilted toward the child.
+    const adult = `<path class="body" d="M-9,-65 Q-22,-66 -26,-57 C-30,-44 -33,-22 -40,-3 Q-41,0 -37,0 L37,0 Q41,0 40,-3 C33,-22 30,-44 26,-57 Q22,-66 9,-65 Z"></path>`
+      + `<path class="fold" d="M-20,-46 Q-24,-22 -28,0 M22,-46 Q25,-22 29,0"></path>`
+      + `<circle class="body" cx="-6" cy="-76" r="10"></circle>`;
+    // The child stands with its back to us, head on the grown-up's shoulder.
+    const child = `<path class="body" d="M7,-49 Q-5,-49 -7,-42 C-9,-30 -11,-14 -13,0 L25,0 C23,-14 21,-30 20,-42 Q18,-49 7,-49 Z"></path>`
+      + `<path class="fold" d="M2,-36 Q1,-18 -1,0 M13,-36 Q14,-18 16,0"></path>`;
+    const head = `<circle class="body" cx="11" cy="-58" r="8.6"></circle>`;
+    // Both arms come around the child's sides and cross its back.
+    const arms = [`M-24,-56 C-27,-44 ${c(-16, -36)} ${c(-8, -34)} S${c(6, -32)} ${c(12, -31)}`, `M24,-56 C30,-44 ${c(28, -28)} ${c(19, -24)} S${c(7, -21)} ${c(1, -20)}`];
+    const quarry = []; for (let x = -330; x <= 330; x += 26) quarry.push(`M${x},12 l170,-170 M${x},12 l-170,-170`);
+    const glow = (id, col, a) => `<radialGradient id="${id}"><stop offset="0" style="stop-color:${col};stop-opacity:${a}"></stop><stop offset="1" style="stop-color:${col};stop-opacity:0"></stop></radialGradient>`;
+    const childG = (inner) => `<g class="sh-them" style="--c:${sh}"><g transform="translate(${CX},0) scale(${kc.toFixed(3)}) translate(${-CX},0)">${inner}</g></g>`;
+    return `<svg class="shfig" viewBox="-122 -158 244 176" role="img" aria-label="A glass panel: a ${CBY[meK].name} figure kneels and wraps its arms around a child, its own shadow, in ${CBY[shK].name}, your highest shadow score.">
+      <defs><clipPath id="shp-clip"><path d="${ARCH}"></path></clipPath>${glow('shp-me', me, .42)}${glow('shp-them', sh, .5)}${glow('shp-spark', '#fff6d6', .9)}</defs>
+      <g clip-path="url(#shp-clip)">
+        <path class="shp-bg" d="${ARCH}"></path>
+        <ellipse cx="-14" cy="-80" rx="84" ry="84" fill="url(#shp-me)"></ellipse>
+        <ellipse cx="10" cy="-40" rx="56" ry="70" fill="url(#shp-them)"></ellipse>
+        <ellipse cx="4" cy="-92" rx="26" ry="26" fill="url(#shp-spark)"></ellipse>
+        <path class="shp-quarry" d="${quarry.join(' ')}"></path>
+        <rect class="shp-ground" x="-120" y="-2" width="240" height="20" style="--c:${sh}"></rect>
+        <line class="shp-lead" x1="-120" y1="-2" x2="120" y2="-2"></line>
+        <g class="hug" transform="translate(0,-2) scale(${S})">
+          <g class="sh-me" style="--c:${me}">${adult}</g>
+          ${childG(child)}
+          <g class="sh-me" style="--c:${me}">${arms.map(d => `<path class="limb-lead" d="${d}"></path>`).join('')}${arms.map(d => `<path class="limb" d="${d}"></path>`).join('')}</g>
+          ${childG(head)}
+        </g>
+      </g>
+      <path class="shp-frame" d="${ARCH}"></path>
+    </svg>`;
+  }
+  const orb = (k, i) => `<span class="orb" style="--c:${CBY[k].css}${i == null ? '' : ';--i:' + i}"></span>`;
+  // The five colors around the window in card order (W at the top, then clockwise U, B, R, G), with each color's own score.
+  // The glass itself is drawn on the canvas under this SVG.
+  function wheelSvg(sc, id) {
+    const ang = i => (-90 + 72 * i) * Math.PI / 180, f = n => n.toFixed(1);
+    const pt = (i, r) => [r * Math.cos(ang(i)), r * Math.sin(ang(i))];
+    const label = COLORS.map(c => `${c.name} ${Math.round(sc[c.k].score)}`).join(', ');
+    return `<svg class="wheel" viewBox="-195 -174 390 322" role="img" aria-label="Your window on the color wheel: ${label}">
+      ${COLORS.map((c, i) => {
+        const [x, y] = pt(i, 121), [lx, ly0] = pt(i, 153), ly = ly0 > 0 ? ly0 + 5 : ly0, on = id.ks.includes(c.k);
+        return `<g class="wheel-node${on ? ' on' : ''}" style="--i:${i}" data-tip="${esc(tipColor(sc, c.k) + ` In the window, ${c.name}'s picture is lit from the center out to this score.`)}"><circle class="wheel-orb" cx="${f(x)}" cy="${f(y)}" r="${on ? 12 : 9}" style="fill:${c.css}"></circle>
+          <text class="wl-score" x="${f(lx)}" y="${f(ly - 2)}" text-anchor="middle" data-count="${Math.round(sc[c.k].score)}">${Math.round(sc[c.k].score)}</text>
+          <text class="wl-name" x="${f(lx)}" y="${f(ly + 14)}" text-anchor="middle">${c.name}</text></g>`;
+      }).join('')}
+    </svg>`;
+  }
+  function countUp(root) {
+    const els = [...root.querySelectorAll('[data-count]')], t0 = performance.now(), D = 1100;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      els.forEach(el => { el.textContent = Math.round(+el.dataset.count * e); });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function renderResults() {
+    hideTip();
+    const sc = score(ans), id = identity(sc);
+    let yes = 0, checked = 0;
+    COLORS.forEach(c => LAYERS.forEach(L => {
+      const its = ITEMS.filter(it => it.color === c.k && it.facet === L && has(it.id) && ['a', 'h', 'ac'].includes(it.scale));
+      const rv = its.filter(it => it.rev), ps = its.filter(it => !it.rev);
+      if (!rv.length || !ps.length) return;
+      checked++;
+      const raw = it => SCALES[it.scale].vals[ans[it.id]];
+      const pm = ps.reduce((s, it) => s + raw(it), 0) / ps.length;
+      if (rv.some(it => raw(it) >= 3) && pm >= 3) yes++;
+    }));
+    const parasTip = summaryParas(sc, tn), paras = parasTip.map(tipPlain);
+
+    const bars = COLORS.map((c, i) => {
+      const s = sc[c.k].score;
+      return `<button class="bar-row ${id.ks.includes(c.k) ? '' : 'below'}" data-k="${c.k}" aria-expanded="${!!open[c.k]}" style="--c:${c.css};--i:${i}">
+          <span class="name">${orb(c.k)}${c.name}</span>
+          <span class="bar-track"><span class="bar-fill" style="width:${Math.max(0, Math.min(100, s))}%"></span></span>
+          <span class="bar-score" data-tip="${esc(tipColor(sc, c.k))}"><b data-count="${Math.round(s)}">${Math.round(s)}</b><small class="band">${band(s)}</small></span>
+        </button>
+        ${open[c.k] ? `<div class="facets laywrap">${sc[c.k].facets.map((f, fi) => `<div class="facet"><span><button class="laybtn" data-layer="${f.name}">${f.name}</button>: ${esc(LAYER_DESC[c.k][f.name])}</span><b data-tip="${esc(tipLayer(sc, c.k, fi))}">${Math.round(f.score)}</b></div>`).join('')}<p class="facet-conf">Average of the three layers ${tipSpan(fmt(sc[c.k].base), tipBase(sc, c.k))}, plus ${tipSpan(dec1(sc[c.k].conf), tipConfSum(sc, c.k))} from its two trade-offs${sc[c.k].base + sc[c.k].conf > 100 ? `, capped at ${tipSpan(100, TIP_AT[100])}` : ''}.</p><p class="layhelp" hidden></p></div>` : ''}`;
+    }).join('');
+
+    const notes = [];
+    if (example) notes.push(`<div class="note"><p><b>This is an example.</b> The answers were made up to show what a Blue-Black result looks like, including the shadow check. Every number below is computed from them the same way a real result would be.</p></div>`);
+    if (shared) notes.push(`<div class="note"><p><b>Someone shared this result with you.</b> To take the quiz yourself, or go back to your own answers, use "Back to the quiz" below.</p></div>`);
+    if (yes >= 4) notes.push(`<div class="note"><p><b>You agreed with a lot of opposing statements.</b> In ${tipSpan(yes, `In ${yes} areas (one color's virtues, motives or strategies) you rated a reversed statement "Strongly" or higher while averaging "Strongly" or higher on the ordinary ones. This note appears from 4 such areas up.`)} of ${tipSpan(checked, `${checked} areas could be checked: the ones where you answered both ordinary and reversed statements.`)} checked areas you endorsed both a statement and its reverse, so your bars may run high. The scores are not adjusted for this.</p></div>`);
+
+    // Ways to grow: every color gets its offer and three steps (see lowestLayer).
+    const changeHtml = COLORS.map(c => {
+      const s = sc[c.k].score, fs = sc[c.k].facets, minL = lowestLayer(fs);
+      const kindTip = li => isStretch(fs[li].score) ? `It's ${STRETCH_AT} or more, so you get a stretch step.` : `It's under ${STRETCH_AT}, so you get a starter step.`;
+      const layTip = li => tipLayer(sc, c.k, li, (LAYERS[li] === minL ? `It's your lowest ${c.name} layer, so it's marked "Start here." ` : '') + kindTip(li));
+      const steps = `<div class="grow"><ul class="steps">${LAYERS.map((L, li) => `<li class="${L === minL ? 'start' : ''}"><span class="lay"><button class="laybtn" data-layer="${L}">${L}</button> ${tipSpan(Math.round(fs[li].score), layTip(li), '')}</span><span>${esc(growStep(c.k, L, fs[li].score))}</span></li>`).join('')}</ul>${lancetsSvg(c, fs, minL, layTip)}</div><p class="layhelp" hidden></p>`;
+      return `<div class="chg laywrap is-grow" style="--c:${c.css}"><div class="chg-head"><h3>${orb(c.k)}${c.name} <span class="mono" style="font-size:.9rem" data-tip="${esc(tipColor(sc, c.k))}">${Math.round(s)}</span></h3></div><p>${esc(GROWTH[c.k].offer)}</p>${steps}</div>`;
+    }).join('');
+
+    // Shadow: counterweight flags from the bars, plus the optional measured meter.
+    const flags = COLORS.filter(c => sc[c.k].score >= FLAG_AT && ENEMIES[c.k].every(e => sc[e].score < 50)).map(c =>
+      `<div class="note" style="--c:${c.css}"><p><b>${c.name} with few checks.</b> Both of its enemy colors (${ENEMIES[c.k].map(e => CBY[e].name).join(' and ')}) are Light or lower.</p><p class="muted">Enemy colors usually keep a color from tipping into too much. This is a guess from your bars, not a measurement.</p></div>`).join('');
+    let shadowHtml;
+    if (shadowShown()) {
+      shadowHtml = `<div class="bars">${COLORS.map((c, i) => { const s = shadowScore(ans, c.k); return `<div class="shadow-row" style="--c:${c.css};--i:${i}"><span class="name">${orb(c.k)}${c.name}</span><span class="bar-track"><span class="shadow-fill" style="width:${s}%"></span></span><span class="bar-score" data-tip="${esc(tipShadow(c.k))}"><b data-count="${Math.round(s)}">${Math.round(s)}</b><small>shadow</small></span></div>`; }).join('')}</div>` +
+        (() => { const n = COLORS.reduce((t, c) => t + shTagged(ans, c.k).length, 0); return !n ? '' : `<p class="said">${tipSpan(n === 1 ? 'One' : n, tipSaid(n))} of your "That seems bad" answers ${n === 1 ? 'counts' : 'count'} here too, because dismissing another color's strengths is often how a shadow shows. ${n === 1 ? "It counts as up to one top answer for that shadow, and it's" : "Each counts as up to one top answer for its shadow, and they're"} listed in "Every answer, and what it added." Shadows that more statements can feed get less from each one, so every shadow can gain the same from these in total.</p>`; })() +
+        COLORS.filter(c => shadowScore(ans, c.k) >= 40).map(c => `<div class="note" style="--c:${c.css}"><p><b>${c.name} shadow at ${tipSpan(Math.round(shadowScore(ans, c.k)), tipShadow(c.k))}.</b> ${esc(SHADOW_DESC[c.k].mode)}</p><p class="muted">Counterweights: ${esc(SHADOW_DESC[c.k].counter)}</p></div>`).join('');
+    } else if (example || shared) {
+      shadowHtml = `<p class="said">The shadow check wasn't taken for this result.</p>`;
+    } else {
+      shadowHtml = `<div class="row"><button class="btn" id="shadow">Take the shadow check</button><span class="said">${tipSpan(shadowLeft(), tipShLeft())} questions left. It doesn't change your color bars.</span></div>`;
+    }
+
+    // Layer grid + mix sentence
+    const topBy = li => COLORS.reduce((m, c) => sc[c.k].facets[li].score > sc[m.k].facets[li].score ? c : m, COLORS[0]);
+    const tV = topBy(0), tG = topBy(1), tS = topBy(2);
+    let mixText = `Your strongest virtues are ${tV.name}, your strongest motives are ${tG.name}, and your strongest strategies are ${tS.name}.`;
+    mixText += tG.k !== tS.k ? ` You pursue mostly ${tG.name} motives with mostly ${tS.name} strategies.` : ' Your motives and strategies line up in the same color.';
+    const cell = (c, v, title, maxV, top) => `<td class="${v < 0 ? 'neg' : v < maxV * 0.25 ? 'low' : ''}${top ? ' top' : ''}" style="--c:${c.css}" data-tip="${esc(title)}"><span class="tint" style="opacity:${(0.08 + 0.5 * Math.max(0, Math.abs(v)) / maxV).toFixed(2)}"></span><b>${v < 0 ? '−' + Math.abs(Math.round(v)) : Math.round(v)}</b></td>`;
+    const layerTable = `<div class="mapwrap"><table class="layermap"><thead><tr><th></th>${COLORS.map(c => `<th class="c">${c.name}</th>`).join('')}</tr></thead>
+      <tbody>${LAYERS.map((L, li) => { const mx = Math.max(...COLORS.map(c => sc[c.k].facets[li].score)); return `<tr><th><button class="laybtn" data-layer="${L}">${L}</button></th>${COLORS.map(c => cell(c, sc[c.k].facets[li].score, tipLayer(sc, c.k, li), 100, sc[c.k].facets[li].score === mx && mx > 0)).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+    const flavorTable = strat => `<div class="mapwrap"><table class="layermap"><thead><tr><th></th>${COLORS.map(c => `<th class="c">${c.name}</th>`).join('')}</tr></thead>
+      <tbody>${flavRows(ans, strat).map(([f, fi]) => {
+        const S = SCALES[f.scale || 'r'], mx = Math.max(...S.vals);
+        const vals = COLORS.map(c => S.vals[ans['F' + (fi + 1) + c.k]]);
+        const top = Math.max(...vals), tops = COLORS.filter((c, i) => vals[i] === top && top >= mx / 2).map(c => c.name);
+        return `<tr><th>${f.v}<span class="flavor-top">${tops.length ? tops.join(', ') : strat ? 'No strong lean' : 'No strong flavor'}</span></th>${COLORS.map((c, i) => cell(c, vals[i], tipFlav(c, f, fi, strat), mx, vals[i] === top && top >= mx / 2)).join('')}</tr>`;
+      }).join('')}</tbody></table></div>`;
+    const lateMissing = [...LATE].some(k => !has(k));
+
+    const tabs = [['all', 'All colors', null]].concat(COLORS.map(c => [c.k, c.name, c.css]));
+    const ledger = COLORS.filter(c => filter === 'all' || filter === c.k).map(c => {
+      const layersHtml = LAYERS.map((L, li) => {
+        const its = ITEMS.filter(it => it.color === c.k && it.facet === L && has(it.id));
+        const sub = its.reduce((s, it) => s + pts(it, ans[it.id]), 0), subMax = its.reduce((s, it) => s + maxPts(it), 0);
+        return `<div class="lg-facet"><span>${L} · ${esc(LAYER_DESC[c.k][L])} · ${tipSpan(Math.round(sc[c.k].facets[li].score), tipLayer(sc, c.k, li), '')}</span><span class="mono" data-tip="${esc(tipLaySum(sc, c.k, li, sub, subMax))}">${fmt(sub)} / ${fmt(subMax)}</span></div>` +
+          its.map(it => {
+            const idx = ans[it.id], v = value(it, idx), p = pts(it, idx);
+            const pre = it.type === 'scenario' ? `Scenario ${it.scen + 1}: ` : it.type === 'flavor' ? `${FLAVORS[it.flav].v}, …` : '';
+            return `<div class="lg-item"><div class="lg-q">${pre ? `<span style="color:var(--muted)"${it.type === 'scenario' ? ` data-tip="${esc(tipScen(it))}"` : ''}>${esc(pre)}</span>` : ''}${esc(it.text)}</div>
+              <div class="lg-meta"><span>You: <span class="ans">${esc(SCALES[it.scale].labels[idx])}</span></span>
+                ${it.rev ? `<span class="tag rev" data-tip="${esc(tipCounts(it, idx))}">reversed → counts as ${v}</span>` : `<span class="tag" data-tip="${esc(tipCounts(it, idx))}">counts as ${v}</span>`}
+                <span class="tag" data-tip="${esc(tipWeight(it))}">${typeLabel(it)} ×${WEIGHT[it.type]}</span></div>
+              <div class="lg-pts" data-tip="${esc(tipPts(it, idx))}"><b>${signed(p)}</b><small>of ${fmt(maxPts(it))}</small></div></div>`;
+          }).join('');
+      }).join('');
+      const shIts = SHITEMS.filter(it => it.color === c.k && has(it.id)), shTags = shTagged(ans, c.k), tw = tagWeight(ans, c.k), shN = shIts.length + tw * shTags.length;
+      const twText = tw === 1 ? 'a' : `${TAG_BASE}/${tagChances(ans, c.k)} of a`;
+      const shLedger = shadowShown() ? `<div class="lg-facet"><span>Shadow · separate meter · ${tipSpan(Math.round(shadowScore(ans, c.k)), tipShadow(c.k), '')}</span><span class="mono">not in the bar</span></div>` +
+        shIts.map(it => `<div class="lg-item"><div class="lg-q">${esc(it.text)}</div><div class="lg-meta"><span>You: <span class="ans">${esc(SCALES[it.scale].labels[ans[it.id]])}</span></span></div><div class="lg-pts" data-tip="${esc(tipShItem(c.k, 100 / shN * shNorm(it, ans[it.id]), 100 / shN))}"><b>${signed(100 / shN * shNorm(it, ans[it.id]))}</b><small>of ${fmt(100 / shN)}</small></div></div>`).join('') +
+        shTags.map(it => `<div class="lg-item"><div class="lg-q">${esc(it.text)}</div><div class="lg-meta"><span>You: <span class="ans">${esc(SCALES[it.scale].labels[ans[it.id]])}</span></span><span class="tag" data-tip="${esc(tipTagW(c.k))}">${esc(CBY[it.color].name)} question · counts as ${twText} top shadow answer</span></div><div class="lg-pts" data-tip="${esc(tipShTag(c.k, 100 * tw / shN))}"><b>${signed(100 * tw / shN)}</b><small>of ${fmt(100 * tw / shN)}</small></div></div>`).join('') : '';
+      const cfs = CONFLICTS.filter(cf => cf.pair.includes(c.k) && has(cf.id));
+      const confLedger = !cfs.length ? '' : `<div class="lg-facet"><span>Trade-offs · added to the bar</span><span class="mono" data-tip="${esc(tipConfSum(sc, c.k))}">${fmt(sc[c.k].conf)} / ${fmt(CONF_PTS * cfs.length)}</span></div>` +
+        cfs.map(cf => { const v = ans[cf.id], other = CBY[cf.pair.find(k => k !== c.k)], p = CONF_PTS * confShare(cf, v, c.k);
+          return `<div class="lg-item"><div class="lg-q"><span style="color:var(--muted)">${esc(cf.gist)}: </span>${esc(cf.q)}</div>
+              <div class="lg-meta"><span>You: <span class="ans">${esc(confOpt(cf, v))}</span></span><span class="tag" data-tip="${esc(tipConfSplit(c.k, other.k))}">Trade-off · ${CONF_PTS} split with ${esc(other.name)}</span></div>
+              <div class="lg-pts" data-tip="${esc(tipConf(cf, v, c.k))}"><b>${signed(p)}</b><small>of ${fmt(CONF_PTS)}</small></div></div>`; }).join('');
+      const over = sc[c.k].base + sc[c.k].conf > 100;
+      return `<div class="lg-color" style="--c:${c.css}"><h3>${pip(c.k)}${c.name}</h3><span class="mono" data-tip="${esc(tipColor(sc, c.k))}"><b>${fmt(sc[c.k].score)}</b> / 100${over ? ` · capped from ${fmt(sc[c.k].base + sc[c.k].conf)}` : ''}</span></div>${layersHtml}${confLedger}${shLedger}`;
+    }).join('');
+
+    const wash = id.title === 'Gold' ? ['var(--w)', 'var(--w)', 'var(--w)'] : id.ks.length ? id.ks.map(k => CBY[k].css) : ['var(--muted)'];
+    const SECTIONS = [['sec-brief', 'In brief'], ['sec-colors', 'Colors'], ['sec-change', 'Ways to grow'], ['sec-shadow', 'Shadow'], ['sec-layers', 'Layers'], ['sec-flavors', 'Virtue flavors'], ['sec-strategies', 'Strategy flavors'], ['sec-conflicts', 'Conflicts'], ['sec-answers', 'Every answer']];
+    app.innerHTML = `
+      <header class="hero" style="--c1:${wash[0]};--c2:${wash[1] || wash[0]};--c3:${wash[2] || wash[1] || wash[0]}">
+        <div class="hero-text">
+          <span class="eyebrow">${example ? 'Example result' : shared ? 'Shared result' : 'Your result'}</span>
+          <h1>${esc(id.title)}</h1>
+          <p class="hero-sub">${subTips(id.sub)}</p>
+          ${id.ks.length ? `<div class="idchips">${id.ks.map((k, i) => `<span class="idchip" style="--c:${CBY[k].css};--i:${i}" data-tip="${esc(tipColor(sc, k) + ' ' + (sc[k].score >= Math.max(...COLORS.map(c => sc[c.k].score)) ? "It's your top color." : `It's within ${NEAR} points of your top color, so it's part of your identity.`))}">${orb(k)}${CBY[k].name}<b data-count="${Math.round(sc[k].score)}">${Math.round(sc[k].score)}</b></span>`).join('')}</div>` : ''}
+        </div>
+        <div class="hero-actions">
+          <div class="row">
+            <button class="btn" id="copylink">Share this result</button>
+            <button class="btn ghost" id="copytext">Copy as text</button>
+            <button class="btn ghost" id="dlimg" hidden>Download image</button>
+            <button class="btn ghost" id="retake">${example || shared ? 'Back to the quiz' : 'Retake'}</button>
+          </div>
+          <p class="toast" id="toast" aria-live="polite"></p>
+        </div>
+        <figure class="wheelbox"><div class="winbox"><canvas class="glass" aria-hidden="true"></canvas>${wheelSvg(sc, id)}</div><figcaption>Each color's picture is lit from the center out to its score, with the rim at ${tipSpan(100, TIP_RIM)}: White's sun, Blue's sea, Black's night, Red's fire and Green's tree.</figcaption></figure>
+      </header>
+      ${notes.join('')}
+      <nav class="secnav" aria-label="Sections of your result">${SECTIONS.map(x => `<button class="secbtn" data-go="${x[0]}">${x[1]}</button>`).join('')}</nav>
+      <div class="card summary" id="sec-brief">
+        <h2>In brief</h2>
+        ${parasTip.map(t => `<p>${tipHtml(t)}</p>`).join('')}
+      </div>
+      <div class="card" id="sec-colors">
+        <div><h2>Your five colors</h2><p class="lede">A high bar is something you already do well. A low bar isn't a flaw, just a color with room to grow. Each bar is the average of that color's virtues, motives and strategies, plus up to ${tipSpan(2 * CONF_PTS, TIP_CONF.two)} points from the two trade-offs it's part of, and stops at ${tipSpan(100, TIP_AT[100])}. Answers like "That seems bad" can push a color below zero. Tap a color to see its virtues, motives and strategies.</p></div>
+        <div class="bars">${bars}<div class="axis"><span></span><div>${[0, 25, 50, 75, 100].map(n => `<span data-tip="${esc(TIP_AT[n])}">${n}</span>`).join('')}</div><span></span></div></div>
+        <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. Before trade-off points, a ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color within ${tipSpan(NEAR, TIP_AT.near)} points of it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. All five within ${tipSpan(NEAR, TIP_AT.near)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Gold. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
+      </div>
+      <div class="card" id="sec-change">
+        <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score: a starter step under ${STRETCH_AT}, a stretch step from ${STRETCH_AT} up. "Start here" marks the layer where that color is lowest for you. Having too much of a color is a separate issue, covered under Shadow.</p></div>
+        ${changeHtml}
+      </div>
+      <div class="card" id="sec-shadow">
+        <div class="shhead"><div><h2>Too much, and under stress</h2><p class="lede">Every color has a shadow: what it looks like unbalanced or under stress. Everyone has some, and seeing yours clearly is how you start taking care of it. This is a separate meter. It never lowers or raises your color bars.</p></div>
+          ${shadowShown() ? (() => { const shK = COLORS.reduce((m, c) => shadowScore(ans, c.k) > shadowScore(ans, m.k) ? c : m, COLORS[0]).k, shS = shadowScore(ans, shK); return `<figure class="shfigbox">${shadowFigureSvg(id.ks[0] || topColor(sc), shK, shS)}<figcaption>${Math.round(shS) > 0 ? `Your biggest shadow is ${CBY[shK].name}, at ${tipSpan(Math.round(shS), tipShadow(shK))}: the child in the glass. The higher it scores, the bigger the child.` : 'None of your shadows scored above 0.'}</figcaption></figure>`; })() : ''}</div>
+        ${flags}
+        ${shadowHtml}
+      </div>
+      <div class="card laywrap" id="sec-layers">
+        <div><h2>Virtues, motives and strategies</h2><p class="lede">Each color holds a cluster of virtues, a set of motives, and strategies for acting on them. They usually travel together, but not always. Tap Virtue, Motive or Strategy to see what each one means.</p></div>
+        <p>${esc(mixText)}</p>
+        ${layerTable}
+        <p class="layhelp" hidden></p>
+      </div>
+      <div class="card" id="sec-flavors">
+        <div><h2>Virtue flavors</h2><p class="lede">Many virtues belong to several colors. What differs is the reason behind them. Each cell is how much that reason is yours, from ${tipSpan('−1', TIP_FLAV.lo)} (a bad reason) to ${tipSpan(3, TIP_FLAV.hi)} (mostly your reason).</p></div>
+        ${flavorTable(false)}
+      </div>
+      <div class="card" id="sec-strategies">
+        <div><h2>Strategy flavors</h2><p class="lede">These ask how and why you act, not which virtues you hold: how you win people over, how you handle being wronged, and why you're dishonest when you are. Each cell is how often that color's way is yours, from ${tipSpan(0, TIP_STRAT.lo)} (never) to ${tipSpan(4, TIP_STRAT.hi)}, and it counts toward that color's strategies.</p></div>
+        ${flavorTable(true)}
+        ${lateMissing ? '<p class="toast">This result is from before the quiz asked how you win people over and how you handle being wronged, so only dishonesty is shown.</p>' : ''}
+      </div>
+      <div class="card" id="sec-conflicts">
+        <div><h2>Where you stand on each conflict</h2><p class="lede">Enemy colors pull in opposite directions. Each trade-off adds ${tipSpan(CONF_PTS, TIP_CONF.all)} points to your bars, split between its two colors: all ${tipSpan(CONF_PTS, TIP_CONF.strong)} to a side you pick strongly, ${tipSpan(dec1(CONF_PTS * 0.75), TIP_CONF.lean)} and ${tipSpan(dec1(CONF_PTS * 0.25), TIP_CONF.lean)} if you lean, ${tipSpan(dec1(CONF_PTS / 2), TIP_CONF.torn)} each if you're torn. Being torn is a real answer: it often means you hold both colors.</p></div>
+        <div class="conflicts">${CONFLICTS.map(cf => {
+          const v = ans[cf.id], a = CBY[cf.pair[0]], b = CBY[cf.pair[1]];
+          const lean = v === 2 ? 'Torn' : (v < 2 ? (v === 0 ? 'Strongly ' : 'Leans ') + a.name : (v === 4 ? 'Strongly ' : 'Leans ') + b.name);
+          return `<div class="cf"><div class="cf-head"><span>${esc(cf.gist)}</span><span class="mono">${esc(lean)}</span></div>
+            <div class="cf-line"><span class="cf-pole">${pip(a.k)}${esc(cf.left)}</span>
+              <span class="cf-track">${[0, 1, 2, 3, 4].map(i => `<span class="cf-dot${i === v ? ' on' : ''}" style="--c:${i < 2 ? a.css : i > 2 ? b.css : 'var(--muted)'}"></span>`).join('')}</span>
+              <span class="cf-pole r">${esc(cf.right)}${pip(b.k)}</span></div>${has(cf.id) ? `<div class="cf-pts">${cf.pair.map(k => tipSpan(esc(CBY[k].name) + ' +' + dec1(CONF_PTS * confShare(cf, v, k)), tipConf(cf, v, k), '')).join(' · ')}</div>` : ''}</div>`;
+        }).join('')}</div>
+      </div>
+      <div class="card" id="sec-answers">
+        <details class="ledgerbox" id="ledgerbox"${ledgerOpen ? ' open' : ''}>
+          <summary><span><h2>Every answer, and what it added</h2><span class="lede">Each answer adds or takes away points only from its own color, except the trade-offs, which split ${tipSpan(CONF_PTS, TIP_CONF.all)} points between two colors. A color's points add up to its score, which stops at ${tipSpan(100, TIP_AT[100])}.</span></span><span class="sumhint"${ledgerOpen ? '' : ` data-tip="${esc(tipScored())}"`}>${ledgerOpen ? 'Hide' : 'Show all ' + nScored() + ' scored answers'}</span></summary>
+          <div class="ledgerbody">
+            <div class="formula" data-tip="${esc(TIP_FORMULA)}">points = 100 × weight × (counted answer ÷ top answer) ÷ (layer's total weight × 3 layers); trade-offs: ${CONF_PTS} × your side's share (1, ¾, ½, ¼ or 0)</div>
+            <div class="tabs" role="tablist">${tabs.map(t => `<button class="tab" role="tab" data-f="${t[0]}" aria-selected="${filter === t[0]}">${t[2] ? `<span class="pip" style="--c:${t[2]}"></span>` : ''}${t[1]}</button>`).join('')}</div>
+            <div class="ledger">${ledger}</div>
+          </div>
+        </details>
+      </div>
+      <footer class="foot">
+        <p>A reflection tool, not a validated psychological test. ${esc(PRIVACY)}</p>
+        <div class="row"><button class="linkbtn" id="aboutlink">About this quiz</button>${feedbackLink()}</div>
+        <div class="aboutbody" id="aboutres" hidden>${ABOUT_HTML}</div>
+      </footer>`;
+
+    // Reveal once per result: the wheel grows, the bars fill and the numbers count up. The page is complete without it.
+    const key = (example ? 'ex' : shared ? 'sh' : 'me') + encode();
+    const reveal = key !== revealKey && !reducedMotion();
+    revealKey = key;
+    app.classList.toggle('reveal', reveal);
+    if (reveal) { countUp(app); setTimeout(() => app.classList.remove('reveal'), 2600); }
+    glassState = { sc, seed: hashStr(encode()), glow: id.ks[0] || topColor(sc) };
+    wireGlass();
+    if (reveal) animateGlass(); else paintGlass();
+    const ab = document.getElementById('aboutlink'), ar = document.getElementById('aboutres');
+    ab.onclick = () => { ar.hidden = !ar.hidden; ab.setAttribute('aria-expanded', String(!ar.hidden)); };
+    const lb = document.getElementById('ledgerbox');
+    lb.ontoggle = () => { ledgerOpen = lb.open; const h = lb.querySelector('.sumhint'); h.textContent = lb.open ? 'Hide' : 'Show all ' + nScored() + ' scored answers'; if (lb.open) h.removeAttribute('data-tip'); else h.setAttribute('data-tip', tipScored()); };
+    const nav = app.querySelector('.secnav');
+    nav.querySelectorAll('.secbtn').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
+    if (secObs) secObs.disconnect();
+    if ('IntersectionObserver' in window) {
+      secObs = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        nav.querySelectorAll('.secbtn').forEach(b => { const on = b.dataset.go === e.target.id; b.classList.toggle('on', on); if (on) nav.scrollTo({ left: Math.max(0, b.offsetLeft - 24), behavior: 'auto' }); });
+      }), { rootMargin: '-30% 0px -60% 0px' });
+      SECTIONS.forEach(x => secObs.observe(document.getElementById(x[0])));
+    }
+
+    app.querySelectorAll('.bar-row').forEach(b => b.onclick = () => { open[b.dataset.k] = !open[b.dataset.k]; renderResults(); });
+    app.querySelectorAll('.tab').forEach(b => b.onclick = () => { filter = b.dataset.f; renderResults(); });
+    const sb = document.getElementById('shadow'); if (sb) sb.onclick = () => { resetNav(); mode = 'shadow'; if (spos >= SHSCREENS.length) spos = 0; render(); window.scrollTo(0, 0); };
+    const toast = msg => { document.getElementById('toast').textContent = msg; };
+    const copy = (text, okMsg) => {
+      const fallback = () => toast('Copy was blocked. Select and copy this: ' + text);
+      try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback); } catch (e) { fallback(); }
+    };
+    document.getElementById('copylink').onclick = () => copy(`My Five Colors Quiz result: ${id.title}.\nSee all of it here: ${SHARE_BASE}#${encode()}`,
+      'Copied a link to this result. Whoever opens it sees the whole results page.');
+    // v7.21 (Damon, 2026-11-14: the text "doesn't recreate the actual results"): Copy as text gives the whole page in words,
+    // section by section in page order, and ends with the result code that reopens the page itself, every answer included.
+    const pageText = () => {
+      const out = [], p = (...t) => out.push(...t), head = (h, lede) => p('', '', h.toUpperCase(), ...(lede ? [lede] : []));
+      p(`${id.title} (Five Colors Quiz${example ? ', example result' : shared ? ', shared result' : ''})`, id.sub);
+      if (example) p('', 'This is an example. The answers were made up to show what a Blue-Black result looks like, including the shadow check. Every number below is computed from them the same way a real result would be.');
+      if (yes >= 4) p('', `You agreed with a lot of opposing statements. In ${yes} of ${checked} checked areas you endorsed both a statement and its reverse, so your bars may run high. The scores are not adjusted for this.`);
+      head('In brief');
+      paras.forEach(t => p('', t));
+      head('Your five colors', `A high bar is something you already do well. A low bar isn't a flaw, just a color with room to grow. Each bar is the average of that color's virtues, motives and strategies, plus up to ${2 * CONF_PTS} points from the two trade-offs it's part of, and stops at 100.`);
+      COLORS.forEach(c => {
+        const o = sc[c.k];
+        p('', `${c.name}: ${num(o.score)} (${band(o.score)})`);
+        o.facets.forEach(f => p(`  ${f.name} ${num(f.score)}: ${LAYER_DESC[c.k][f.name]}`));
+        p(`  Average of the three layers ${fmt(o.base)}, plus ${dec1(o.conf)} from its two trade-offs${o.base + o.conf > 100 ? ', capped at 100' : ''}.`);
+      });
+      p('', 'Bands: below 0 Rejects, 0–24 Trace, 25–49 Light, 50–69 Real, 70–84 Strong, 85–100 Defining.');
+      head('Ways to grow', `Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score: a starter step under ${STRETCH_AT}, a stretch step from ${STRETCH_AT} up. "Start here" marks the layer where that color is lowest for you.`);
+      COLORS.forEach(c => {
+        const fs = sc[c.k].facets, minL = lowestLayer(fs);
+        p('', `${c.name} (${num(sc[c.k].score)}). ${GROWTH[c.k].offer}`);
+        LAYERS.forEach((L, li) => p(`  ${L} ${num(fs[li].score)}${L === minL ? ', start here' : ''} (${growKind(fs[li].score)}): ${growStep(c.k, L, fs[li].score)}`));
+      });
+      head('Shadow: too much, and under stress', 'Every color has a shadow: what it looks like unbalanced or under stress. This is a separate meter. It never lowers or raises your color bars.');
+      COLORS.filter(c => sc[c.k].score >= FLAG_AT && ENEMIES[c.k].every(e => sc[e].score < 50)).forEach(c =>
+        p('', `${c.name} with few checks. Both of its enemy colors (${ENEMIES[c.k].map(e => CBY[e].name).join(' and ')}) are Light or lower. Enemy colors usually keep a color from tipping into too much. This is a guess from your bars, not a measurement.`));
+      if (shadowShown()) {
+        const shK = COLORS.reduce((m, c) => shadowScore(ans, c.k) > shadowScore(ans, m.k) ? c : m, COLORS[0]).k, n = COLORS.reduce((t, c) => t + shTagged(ans, c.k).length, 0);
+        p('', 'Shadow scores: ' + COLORS.map(c => `${c.name} ${num(shadowScore(ans, c.k))}`).join(' · ') + '.');
+        if (Math.round(shadowScore(ans, shK)) > 0) p(`Your biggest shadow is ${CBY[shK].name}, at ${num(shadowScore(ans, shK))}.`);
+        if (n) p(`${n === 1 ? 'One' : n} of your "That seems bad" answers ${n === 1 ? 'counts' : 'count'} here too, because dismissing another color's strengths is often how a shadow shows.`);
+        COLORS.filter(c => shadowScore(ans, c.k) >= 40).forEach(c => p('', `${c.name} shadow at ${num(shadowScore(ans, c.k))}. ${SHADOW_DESC[c.k].mode}`, `Counterweights: ${SHADOW_DESC[c.k].counter}`));
+      } else p('', example || shared ? "The shadow check wasn't taken for this result." : `The shadow check isn't done yet: ${shadowLeft()} questions left. It doesn't change your color bars.`);
+      head('Virtues, motives and strategies', mixText);
+      LAYERS.forEach((L, li) => p(`${L}: ` + COLORS.map(c => `${c.name} ${num(sc[c.k].facets[li].score)}`).join(' · ')));
+      const flavText = strat => flavRows(ans, strat).forEach(([f, fi]) => {
+        const S = SCALES[f.scale || 'r'], mx = Math.max(...S.vals), vals = COLORS.map(c => S.vals[ans['F' + (fi + 1) + c.k]]);
+        const top = Math.max(...vals), tops = COLORS.filter((c, i) => vals[i] === top && top >= mx / 2).map(c => c.name);
+        p(`${f.v} (${tops.length ? 'mostly ' + tops.join(', ') : strat ? 'no strong lean' : 'no strong flavor'}): ` + COLORS.map((c, i) => `${c.name} ${num(vals[i])}`).join(' · '));
+      });
+      head('Virtue flavors', 'Many virtues belong to several colors. What differs is the reason behind them. Each number is how much that reason is yours, from −1 (a bad reason) to 3 (mostly your reason).');
+      flavText(false);
+      head('Strategy flavors', "How you win people over, how you handle being wronged, and why you're dishonest when you are. Each number is how often that color's way is yours, from 0 (never) to 4, and it counts toward that color's strategies.");
+      flavText(true);
+      if (lateMissing) p('This result is from before the quiz asked how you win people over and how you handle being wronged, so only dishonesty is shown.');
+      head('Where you stand on each conflict', `Each trade-off adds ${CONF_PTS} points to your bars, split between its two colors: all ${CONF_PTS} to a side you pick strongly, ${dec1(CONF_PTS * 0.75)} and ${dec1(CONF_PTS * 0.25)} if you lean, ${dec1(CONF_PTS / 2)} each if you're torn.`);
+      CONFLICTS.filter(cf => has(cf.id)).forEach(cf => { const v = ans[cf.id];
+        p(`${cf.gist}: ${v === 2 ? 'torn' : (v < 2 ? cf.left : cf.right) + (v === 0 || v === 4 ? ' (strongly)' : ' (leans)')} · ${confPtsText(cf, v)}`); });
+      p('', '', 'To open this result in full, with every answer and what it added, go to:', `${SHARE_BASE}#${encode()}`);
+      return out.join('\n');
+    };
+    document.getElementById('copytext').onclick = () => copy(pageText(), 'Copied the whole result as text, ending with a code that reopens it.');
+    const dl = document.getElementById('dlimg');
+    getDownloads().then(d => {
+      if (!d || !document.body.contains(dl)) return;
+      dl.hidden = false;
+      dl.onclick = async () => {
+        dl.disabled = true; toast('Making the image…');
+        try {
+          const blob = await resultImage(sc, id);
+          await d.save({ filename: 'five-colors-' + id.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png', data: blob });
+          toast('Image saved.');
+        } catch (e) {
+          const code = e && e.code;
+          toast(code === 'declined' ? 'Download cancelled.' : code === 'rate_limited' ? 'Another download prompt is already open. Try again in a moment.' : 'The image could not be saved here.');
+        } finally { dl.disabled = false; }
+      };
+    });
+    document.getElementById('retake').onclick = () => {
+      if (example || shared) {
+        ans = {}; pos = 0; spos = 0; seed = 0; example = false; shared = false; load();
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        mode = 'intro'; render(); window.scrollTo(0, 0); return;
+      }
+      ans = {}; pos = 0; spos = 0; seed = 0; skipDone = false; resetNav(); example = false; shared = false; save();
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      mode = 'quiz'; render(); window.scrollTo(0, 0);
+    };
+  }
+
+  function boot() {
+    const h = (location.hash || '').slice(1), d = decode(h);
+    if (d) { ans = d; shared = true; mode = 'results'; } else { badLink = linkProblem(h); load(); mode = 'intro'; }
+    render();
+  }
+  window.addEventListener('hashchange', () => { const h = (location.hash || '').slice(1); const d = decode(h); if (d && encode() !== cleanHash(h)) { ans = d; shared = true; example = false; mode = 'results'; render(); } });
+  boot();
+})();
+</script>
+
+</body></html>
