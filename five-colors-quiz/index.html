@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.41. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.42. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1977,9 +1977,9 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
           <h1>${esc(id.title)}</h1>
           <p class="hero-sub">${subTips(id.sub, id.w)}</p>
           ${id.ks.length ? `<div class="idchips">${id.ks.map((k, i) => `<span class="idchip" style="--c:${CBY[k].css};--i:${i}" data-tip="${esc(tipColor(sc, k) + ' ' + (sc[k].score >= Math.max(...COLORS.map(c => sc[c.k].score)) ? "It's your top color." : `It's within ${fmtW(id.w)} points of your top color, so it's part of your identity.`))}">${orb(k)}${CBY[k].name}<b data-count="${Math.round(sc[k].score)}">${Math.round(sc[k].score)}</b></span>`).join('')}</div>` : ''}
-          <!-- v7.39 (Damon, 2026-12-05): strongest color and biggest growth edge, side by side, right at the top. -->
+          <!-- v7.39 (Damon, 2026-12-05): strongest color and biggest growth edge, side by side, right at the top; v7.42: highest shadow too. -->
           ${(() => { const by = COLORS.slice().sort((a, b) => sc[b.k].score - sc[a.k].score), hi = by[0], lo = by[4], loL = lowestLayer(sc[lo.k].facets);
-            return `<div class="edges"><p><span class="edge-k">Strongest color</span> ${orb(hi.k)}<b>${hi.name}</b> ${tipSpan(Math.round(sc[hi.k].score), tipColor(sc, hi.k))}</p><p><span class="edge-k">Biggest growth edge</span> ${orb(lo.k)}<b>${lo.name}</b> ${tipSpan(Math.round(sc[lo.k].score), tipColor(sc, lo.k))} <span class="edge-start">(start with ${loL})</span> <button class="linkbtn" data-jump="sec-change">See ways to grow</button></p></div>`; })()}
+            return `<div class="edges"><p><span class="edge-k">Strongest color</span> ${orb(hi.k)}<b>${hi.name}</b> ${tipSpan(Math.round(sc[hi.k].score), tipColor(sc, hi.k))}</p><p><span class="edge-k">Biggest growth edge</span> ${orb(lo.k)}<b>${lo.name}</b> ${tipSpan(Math.round(sc[lo.k].score), tipColor(sc, lo.k))} <span class="edge-start">(start with ${loL})</span> <button class="linkbtn" data-jump="sec-change">See ways to grow</button></p>${shadowShown() ? (() => { const hk = COLORS.reduce((m, c) => shadowScore(ans, c.k) > shadowScore(ans, m.k) ? c : m, COLORS[0]).k; return `<p><span class="edge-k">Highest shadow</span> ${orb(hk)}<b>${CBY[hk].name}</b> ${tipSpan(Math.round(shadowScore(ans, hk)), tipShadow(hk))} <button class="linkbtn" data-jump="sec-shadow">See shadow</button></p>`; })() : ''}</div>`; })()}
         </div>
         <div class="hero-actions">
           <div class="row">
