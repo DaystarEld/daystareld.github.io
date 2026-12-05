@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.35. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.36. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -634,51 +634,71 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
     G: { mode: 'Too much Green turns passive and stuck: accepting what should be fought, and trusting whatever has lasted to keep working, long after it has stopped.', counter: "Blue's urge to improve things and Black's willingness to go and get what's needed." },
   };
+  // Each color's offer. Its steps are in STEPS below.
   const GROWTH = {
-    W: { offer: 'White offers reliability and fairness: being someone others can build on, and helping a group become more than its members.',
-      Virtue: "Keep one small promise this week that you'd normally let slide.",
-      Motive: 'Notice one thing your community needs that nobody owns, and ask what it would take to fix it.',
-      Strategy: 'The next time a group keeps hitting the same problem, propose a simple shared rule or routine.' },
-    U: { offer: 'Blue offers clarity: seeing how things really work, and getting better on purpose instead of by accident.',
-      Virtue: 'Pick one belief you hold strongly and write down the best case against it.',
-      Motive: "Take one thing you do every week and look for the version that's 10% better.",
-      Strategy: 'Before your next real decision, write down the options and what would change your mind.' },
-    B: { offer: 'Black offers agency: knowing what you want, saying so, and being willing to go and get it.',
-      Virtue: 'Name one thing you want that you usually pretend not to want.',
-      Motive: 'Set one goal that is purely for you, and tell someone about it.',
-      Strategy: "Ask for something this week that you'd normally assume you can't have." },
-    R: { offer: 'Red offers aliveness: acting on what you feel, and being fully yourself even when it costs something.',
-      Virtue: "Say one true thing about how you feel that you'd normally smooth over.",
-      Motive: 'Notice what in your life feels like a cage, and loosen one bar.',
-      Strategy: 'Say yes to one unplanned thing this week.' },
-    G: { offer: "Green offers peace with what is: patience, belonging, and trust in things that work even though you didn't design them.",
-      Virtue: 'Pick one thing about someone close to you that you keep trying to fix, and let it be for a week.',
-      Motive: 'Spend time somewhere, or with someone, that makes you feel part of something larger.',
-      Strategy: "Before you change something that's working, spend some time watching how and why it works." },
+    W: { offer: 'White offers reliability and fairness: being someone others can build on, and helping a group become more than its members.' },
+    U: { offer: 'Blue offers clarity: seeing how things really work, and getting better on purpose instead of by accident.' },
+    B: { offer: 'Black offers agency: knowing what you want, saying so, and being willing to go and get it.' },
+    R: { offer: 'Red offers aliveness: acting on what you feel, and being fully yourself even when it costs something.' },
+    G: { offer: "Green offers peace with what is: patience, belonging, and trust in things that work even though you didn't design them." },
   };
-  // v7.30 (Damon, 2026-11-28): each step has a stretch version, shown when that layer scores STRETCH_AT or more.
-  // The GROWTH steps above are the starters. The cutoff only picks which step fits; it doesn't judge the score.
-  const STRETCH_AT = 50;
-  const STRETCH = {
-    W: { Virtue: "Notice where something in a group you belong to isn't fair, like who does the chores or who gets heard, and help even it out.",
-      Motive: 'Take on one thing your community needs that nobody owns, and set it up so it keeps running without you.',
-      Strategy: 'Take one rule or routine you helped set up, ask the people it affects whether it still serves them, and fix it or drop it if not.' },
-    U: { Virtue: "Find someone who disagrees with you about something that matters, and explain their side back to them until they say you've got it right.",
-      Motive: "Pick a skill you're already good at, find out what the best people do differently, and practice the part you've been avoiding.",
-      Strategy: "Look back at a big decision from the past year: what you expected, what happened, and what you'd change about how you decided." },
-    B: { Virtue: 'Pick one obligation you keep out of guilt rather than choice, and decide for yourself whether to keep it or drop it.',
-      Motive: 'Name the most ambitious thing you actually want, work out what it would really cost, and take the next step that costs something.',
-      Strategy: 'Go into your next negotiation knowing your walk-away point, and ask for more than you expect to get.' },
-    R: { Virtue: 'Say how you really feel at a moment when it feels scary: in a disagreement, at work, or to someone whose opinion matters to you.',
-      Motive: "Pick something you've always wanted to try just because it would feel amazing, and do it this month.",
-      Strategy: 'Spend a free day with no plan, and follow whatever catches your interest.' },
-    G: { Virtue: 'Find something about someone close to you that frustrates you, and look for what it does for them until you can appreciate it.',
-      Motive: 'Start something that takes years to pay off, like a garden, a friendship or a craft, and tend it without rushing it.',
-      Strategy: 'Pick something people have done for generations, like a recipe, a craft or a ritual, learn why it has lasted, and try it yourself.' },
+  // v7.36 (Damon, 2026-12-05): three tiers of steps by layer score (rounded): 0-30 (below 0 too), 31-60, 61-90.
+  // Above 90 the layer gets STRONG_STEP instead. The tiers only pick which step fits; they don't judge the score.
+  // Damon wrote or reworded most new steps; Black's and Green's Virtue and Motive steps were reshuffled so each sits in its own layer.
+  const TIER_TOPS = [30, 60, 90];
+  const TIER_NAMES = ['0–30', '31–60', '61–90', '91–100'];
+  const STEPS = {
+    W: { Virtue: ["Keep one small promise this week that you'd normally let slide.",
+        "Notice where something in a group you belong to isn't fair, like who does the chores or who gets heard, and help even it out.",
+        'Pick a standard you hold other people to, find where you let yourself off it, and fix that.'],
+      Motive: ['Notice one thing your community needs that nobody owns, and ask what it would take to fix it.',
+        'Take on one small shared job your group needs, like making the plans or keeping a shared space tidy, and do it for a month.',
+        'Take on one thing your community needs that nobody owns, and set it up so it keeps running without you.'],
+      Strategy: ['Pick one thing you keep forgetting to do and, right now, set an alarm, a calendar notification, and ask someone to remind you to do it.',
+        'The next time a group keeps hitting the same problem, propose a simple shared rule or routine.',
+        'Take one rule or routine you helped set up, ask the people it affects whether it still serves them, and fix it or drop it if not.'] },
+    U: { Virtue: ['Pick one belief you hold strongly and write down the best case against it.',
+        'Think of something you turned out to be wrong about and tell someone about it (or better, post it on social media).',
+        "Find someone who disagrees with you about something that matters, and explain their side back to them until they say you've got it right."],
+      Motive: ["Take one thing you do every week and look for the version that's 10% better.",
+        "Think of something you really value in your life that you don't understand, and set a 10 minute timer to look into how it works.",
+        "Pick a skill you're already good at, find out what the best people do differently, and practice the part you've been avoiding."],
+      Strategy: ['Before your next real decision, write down the options and what would change your mind.',
+        "Look back at a big decision from the past year: what you expected, what happened, and what you'd change about how you decided.",
+        'Make 5 predictions about how your upcoming month is likely to go. Set a reminder at the end to see how you did.'] },
+    B: { Virtue: ["Notice one place where you're waiting for someone's permission, and give it to yourself.",
+        'Pick one obligation you keep out of guilt rather than choice, and decide for yourself whether to keep it or drop it.',
+        'Name the most ambitious thing you actually want, work out what it would really cost, and take the next step that costs something.'],
+      Motive: ['Name one thing you want that you usually pretend not to want.',
+        'Set one goal that is purely for you, and tell someone about it.',
+        'Find something that would give you more power to affect something you really care about, and take the first step toward gaining it.'],
+      Strategy: ['The next time something good is on offer, like a favor, a perk or an opening, take it instead of waving it off.',
+        "Ask for something this week that you'd normally assume you can't have.",
+        'Go into your next negotiation knowing your walk-away point, and ask for more than you expect to get.'] },
+    R: { Virtue: ["Say one true thing about how you feel that you'd normally smooth over.",
+        "Do one thing this week that's fully you, like what you wear, say or make, even if someone might find it odd.",
+        'Say how you really feel at a moment when it feels scary: in a disagreement, at work, or to someone whose opinion matters to you.'],
+      Motive: ['Notice what in your life feels like a cage, and loosen one bar.',
+        "Pick something you've always wanted to try just because it would feel amazing, and do it this month.",
+        'Plan something big that would make you feel fully alive, like a trip, a move or a new pursuit, and set a date.'],
+      Strategy: ['Say yes to one unplanned thing this week.',
+        'Spend a free day with no plan, and follow whatever catches your interest.',
+        'The next time your gut gives a strong yes to something that matters, act on it within a day, before you talk yourself out of it.'] },
+    G: { Virtue: ['Pick one thing about someone close to you that you keep trying to fix, and let it be for a week.',
+        "Pick something about yourself that you keep fighting but can't seem to change, and practice letting it be.",
+        'Plant a tree whose shade you may never sit under. (Literally or metaphorically.)'],
+      Motive: ['Spend time somewhere, or with someone, that makes you feel part of something larger.',
+        'Notice somewhere you feel out of step with the world around you, and for a week try matching its rhythm instead of fighting it.',
+        'Pick a community you want to belong to for the long haul, and commit to it: keep showing up, learn how it works, and let it shape you a little.'],
+      Strategy: ["Before you change something that's working, spend some time watching how and why it works.",
+        'Pick something people have done for generations, like a recipe, a craft or a ritual, learn why it has lasted, and try it yourself.',
+        'Pick some philosophy or political ideology you deeply disagree with, and ask people who believe it what they think makes it good for them or the world.'] },
   };
-  const isStretch = sc0 => typeof sc0 === 'number' && sc0 >= STRETCH_AT;
-  const growStep = (k, L, sc0) => isStretch(sc0) ? STRETCH[k][L] : GROWTH[k][L];
-  const growKind = sc0 => isStretch(sc0) ? 'stretch' : 'starter';
+  const LAYER_PLURAL = { Virtue: 'virtues', Motive: 'motives', Strategy: 'strategies' };
+  const growTier = sc0 => { const r = Math.round(typeof sc0 === 'number' ? sc0 : 0); const i = TIER_TOPS.findIndex(t => r <= t); return i < 0 ? 3 : i; };
+  const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
+  const growStep = (k, L, sc0) => { const i = growTier(sc0); return i < 3 ? STEPS[k][L][i] : `You are quite strong in ${COLORS.find(c => c.k === k).name}'s ${LAYER_PLURAL[L]} (${lc1(LAYER_DESC[k][L])}). Try embodying the others too!`; };
+  const growKind = sc0 => TIER_NAMES[growTier(sc0)];
 
   // ---------- items ----------
   const ITEMS = [];
@@ -1854,7 +1874,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     // Ways to grow: every color gets its offer and three steps (see lowestLayer).
     const changeHtml = COLORS.map(c => {
       const s = sc[c.k].score, fs = sc[c.k].facets, minL = lowestLayer(fs);
-      const kindTip = li => isStretch(fs[li].score) ? `It's ${STRETCH_AT} or more, so you get a stretch step.` : `It's under ${STRETCH_AT}, so you get a starter step.`;
+      const kindTip = li => growTier(fs[li].score) < 3 ? `It's in the ${growKind(fs[li].score)} range, so you get a step that fits that range.` : `It's over 90, so this layer is already a real strength.`;
       const layTip = li => tipLayer(sc, c.k, li, (LAYERS[li] === minL ? `It's your lowest ${c.name} layer, so it's marked "Start here." ` : '') + kindTip(li));
       const steps = `<div class="grow"><ul class="steps">${LAYERS.map((L, li) => `<li class="${L === minL ? 'start' : ''}"><span class="lay"><button class="laybtn" data-layer="${L}">${L}</button> ${tipSpan(Math.round(fs[li].score), layTip(li), '')}</span><span>${esc(growStep(c.k, L, fs[li].score))}</span></li>`).join('')}</ul>${lancetsSvg(c, fs, minL, layTip)}</div><p class="layhelp" hidden></p>`;
       return `<div class="chg laywrap is-grow" style="--c:${c.css}"><div class="chg-head"><h3>${orb(c.k)}${c.name} <span class="mono" style="font-size:.9rem" data-tip="${esc(tipColor(sc, c.k))}">${Math.round(s)}</span></h3></div><p>${esc(GROWTH[c.k].offer)}</p>${steps}</div>`;
@@ -1955,7 +1975,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
         <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. Before trade-off points, a ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color within ${tipSpan(NEAR, TIP_AT.near)} points of it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. All five within ${tipSpan(NEAR, TIP_AT.near)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Gold. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
       </div>
       <div class="card" id="sec-change">
-        <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score: a starter step under ${STRETCH_AT}, a stretch step from ${STRETCH_AT} up. "Start here" marks the layer where that color is lowest for you. Having too much of a color is a separate issue, covered under Shadow.</p></div>
+        <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. "Start here" marks the layer where that color is lowest for you. Having too much of a color is a separate issue, covered under Shadow.</p></div>
         ${changeHtml}
       </div>
       <div class="card" id="sec-shadow">
@@ -2057,11 +2077,11 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
         p(`  Average of the three layers ${fmt(o.base)}, plus ${dec1(o.conf)} from its two trade-offs${o.base + o.conf > 100 ? ', capped at 100' : ''}.`);
       });
       p('', 'Bands: below 0 Rejects, 0–24 Trace, 25–49 Light, 50–69 Real, 70–84 Strong, 85–100 Defining.');
-      head('Ways to grow', `Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score: a starter step under ${STRETCH_AT}, a stretch step from ${STRETCH_AT} up. "Start here" marks the layer where that color is lowest for you.`);
+      head('Ways to grow', `Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. "Start here" marks the layer where that color is lowest for you.`);
       COLORS.forEach(c => {
         const fs = sc[c.k].facets, minL = lowestLayer(fs);
         p('', `${c.name} (${num(sc[c.k].score)}). ${GROWTH[c.k].offer}`);
-        LAYERS.forEach((L, li) => p(`  ${L} ${num(fs[li].score)}${L === minL ? ', start here' : ''} (${growKind(fs[li].score)}): ${growStep(c.k, L, fs[li].score)}`));
+        LAYERS.forEach((L, li) => p(`  ${L} ${num(fs[li].score)}${L === minL ? ', start here' : ''} (${growKind(fs[li].score)} step): ${growStep(c.k, L, fs[li].score)}`));
       });
       head('Shadow: too much, and under stress', 'Every color has a shadow: what it looks like unbalanced or under stress. This is a separate meter. It never lowers or raises your color bars.');
       COLORS.filter(c => sc[c.k].score >= FLAG_AT && ENEMIES[c.k].every(e => sc[e].score < 50)).forEach(c =>
