@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.36. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.37. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,6 +137,8 @@ table.layermap { border-collapse: separate; border-spacing: 4px; width: 100%; ta
 .cf-dot.on { background: var(--c); border-color: var(--c); transform: scale(1.35); }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .toast { font-size: .85rem; color: var(--muted); }
+.hero-note { font-size: .9rem; color: var(--muted); margin: 0; }
+.hero-note a { color: inherit; }
 .formula { font-family: var(--f-mono); font-size: .82rem; background: var(--soft); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
 
 @media (max-width: 520px) {
@@ -1876,8 +1878,8 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       const s = sc[c.k].score, fs = sc[c.k].facets, minL = lowestLayer(fs);
       const kindTip = li => growTier(fs[li].score) < 3 ? `It's in the ${growKind(fs[li].score)} range, so you get a step that fits that range.` : `It's over 90, so this layer is already a real strength.`;
       const layTip = li => tipLayer(sc, c.k, li, (LAYERS[li] === minL ? `It's your lowest ${c.name} layer, so it's marked "Start here." ` : '') + kindTip(li));
-      const steps = `<div class="grow"><ul class="steps">${LAYERS.map((L, li) => `<li class="${L === minL ? 'start' : ''}"><span class="lay"><button class="laybtn" data-layer="${L}">${L}</button> ${tipSpan(Math.round(fs[li].score), layTip(li), '')}</span><span>${esc(growStep(c.k, L, fs[li].score))}</span></li>`).join('')}</ul>${lancetsSvg(c, fs, minL, layTip)}</div><p class="layhelp" hidden></p>`;
-      return `<div class="chg laywrap is-grow" style="--c:${c.css}"><div class="chg-head"><h3>${orb(c.k)}${c.name} <span class="mono" style="font-size:.9rem" data-tip="${esc(tipColor(sc, c.k))}">${Math.round(s)}</span></h3></div><p>${esc(GROWTH[c.k].offer)}</p>${steps}</div>`;
+      const steps = `<div class="grow"><ul class="steps">${LAYERS.map((L, li) => `<li class="${L === minL ? 'start' : ''}"><span class="lay">${tipSpan(`${L} ${Math.round(fs[li].score)}`, layTip(li))}</span><span>${esc(growStep(c.k, L, fs[li].score))}</span></li>`).join('')}</ul>${lancetsSvg(c, fs, minL, layTip)}</div>`;
+      return `<div class="chg laywrap is-grow" style="--c:${c.css}"><div class="chg-head"><h3>${orb(c.k)}${c.name} <span class="mono tipnum" style="font-size:.9rem" data-tip="${esc(tipColor(sc, c.k))}">${Math.round(s)}</span></h3></div><p>${esc(GROWTH[c.k].offer)}</p>${steps}</div>`;
     }).join('');
 
     // Shadow: counterweight flags from the bars, plus the optional measured meter.
@@ -1960,6 +1962,8 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
             <button class="btn ghost" id="retake">${example || shared ? 'Back to the quiz' : 'Retake'}</button>
           </div>
           <p class="toast" id="toast" aria-live="polite"></p>
+          <!-- v7.37 (Damon, 2026-12-05): point people past the buttons to the growth advice. -->
+          <p class="hero-note">Scroll down past these buttons for advice on your growth edges: ways to grow in every color. For help exploring them safely, see <a href="https://www.lesswrong.com/posts/ifa45nkAZiF5Msubi/comfort-zone-exploration" target="_blank" rel="noopener">Comfort Zone Exploration</a>.</p>
         </div>
         <figure class="wheelbox"><div class="winbox"><canvas class="glass" aria-hidden="true"></canvas>${wheelSvg(sc, id)}</div><figcaption>Each color's picture is lit from the center out to its score, with the rim at ${tipSpan(100, TIP_RIM)}: White's sun, Blue's sea, Black's night, Red's fire and Green's tree.</figcaption></figure>
       </header>
