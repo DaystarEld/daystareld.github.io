@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.50. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.51. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -418,7 +418,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     rd: { labels: ['Never my reason', 'Rarely', 'Sometimes', 'Usually', 'Often'], vals: [0, 1, 2, 3, 4], hint: 'How often is this the reason?' },
     // Strategy flavors that ask how you go about something
     sm: { labels: ['Never', 'Rarely', 'Sometimes', 'Often', 'Almost always'], vals: [0, 1, 2, 3, 4], hint: 'How often do you do this?' },
-    // "How much does real power flow from…" questions
+    // "I believe X is essential to helping me or others achieve their goals..." questions (v7.51, Damon)
     h: { labels: ['That seems bad', 'Not at all', 'A little', 'Somewhat', 'A lot', 'More than anything'], vals: [-1, 0, 1, 2, 3, 4], hint: 'In your view, how much?' },
     // The commitments item: its top answer says why a White person keeps the commitment
     ac: { labels: ['That seems bad', 'Not me', 'Slightly', 'Somewhat', 'Strongly', 'Breaking your commitment always has a cost.'], vals: [-1, 0, 1, 2, 3, 4], hint: 'How true is this of you?' },
@@ -435,7 +435,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   // [layer, type, reverse, scale, text, source]  source 'D' = written by Damon
   const RAW = {
     W: [
-      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from the ability to coordinate with others?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'I believe the ability to coordinate with others is essential to helping me or others achieve their goals and fulfill their values.', 'D'],
       ['Virtue', 'story', 0, 's', "There's at least one relationship I've permanently damaged because I wouldn't let some unfairness to others slide. Looking back, I'd do it again.", 'D'],
       ['Virtue', 'costly', 0, 'ac', "I keep commitments I've come to regret, even when backing out would cost me nothing."],
       ['Virtue', 'costly', 0, 'a', "I try to abide by my family or community norms when I'm around them, even when they're inconvenient to me."],
@@ -454,7 +454,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Motive', 'behavior', 0, 'f', 'How often do you give your own time to help run a group or community you belong to, like organizing, volunteering or serving on a committee?'],
     ],
     U: [
-      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from relentlessly testing what we believe and why?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'I believe relentlessly testing what we believe and why is essential to helping me or others achieve their goals and fulfill their values.', 'D'],
       ['Virtue', 'story', 0, 's', "I've said something I knew would make a relationship or situation harder for me because the alternative was letting something false go uncorrected.", 'D'],
       ['Virtue', 'value', 1, 'a', "I don't mind believing something comforting, even if it might not be quite true."],
       ['Motive', 'feeling', 0, 'a', "I feel joy/fascination from putting the pieces of a puzzle together, or seeking that 'click' feeling of deep understanding.", 'D'],
@@ -470,7 +470,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Motive', 'behavior', 0, 'f', 'How often do you spend free time learning how something works, just to understand it?'],
     ],
     B: [
-      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from knowing what you want and being willing to pay the price to get it?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'I believe knowing what you want and being willing to pay the price to get it is essential to helping me or others achieve their goals and fulfill their values.', 'D'],
       // v7.23 (Damon, 2026-11-14): warmer Black wording, closer to Catherine (Wuthering Heights) and Killua (Hunter x Hunter).
       ['Virtue', 'story', 0, 's', "I've ended a relationship of some kind while it was still functional because it was holding me back from the life I deserve. I was willing to be judged for cutting it when it made sense to me to.", 'D'],
       ['Virtue', 'value', 1, 'a', 'I often hold back from asking for what I want because it feels selfish.'],
@@ -488,7 +488,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Strategy', 'value', 1, 'a', 'I avoid negotiating because pushing for more feels pushy.'],
     ],
     R: [
-      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from following your passions, even when others disapprove?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'I believe following your passions, even when others disapprove, is essential to helping me or others achieve their goals and fulfill their values.', 'D'],
       ['Virtue', 'story', 0, 's', "I've made some decision that cost me a lot based on a strong feeling that I couldn't fully justify at the time and still can't. I'm still glad I did.", 'D'],
       ['Virtue', 'value', 1, 'a', 'I often hide what I really feel so that things go smoothly.'],
       // v7.17 (Damon, 2026-11-13): R4 used to end "and seeing others do the same". That half is now R13, at the end.
@@ -507,7 +507,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Motive', 'feeling', 0, 'a', 'I feel joy/excitement from seeing others let their emotions run free.', 'D'],
     ],
     G: [
-      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from being willing to accept what is, and moving with it rather than against it?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'I believe being willing to accept what is, and moving with it rather than against it, is essential to helping me or others achieve their goals and fulfill their values.', 'D'],
       // v7.28 (Damon, 2026-11-28): G2 no longer assumes an earlier attempt to change them.
       ['Virtue', 'story', 0, 's', "Someone close to me has a habit or trait that frustrates me, and I've let them be who they are rather than pushing them to change it.", 'D'],
       // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
