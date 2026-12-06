@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.49. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.50. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,7 +83,6 @@ ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column
 .steps li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: .92rem; }
 .steps li .lay { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-top: 2px; }
 .steps li.start .lay { color: var(--ink); }
-.steps li.start .lay::after { content: 'Start here'; display: block; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); }
 .mapwrap { overflow-x: auto; }
 table.layermap { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .layermap thead th:first-child { width: 22%; }
@@ -419,7 +418,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     rd: { labels: ['Never my reason', 'Rarely', 'Sometimes', 'Usually', 'Often'], vals: [0, 1, 2, 3, 4], hint: 'How often is this the reason?' },
     // Strategy flavors that ask how you go about something
     sm: { labels: ['Never', 'Rarely', 'Sometimes', 'Often', 'Almost always'], vals: [0, 1, 2, 3, 4], hint: 'How often do you do this?' },
-    // "How much does true strength flow from…" questions
+    // "How much does real power flow from…" questions
     h: { labels: ['That seems bad', 'Not at all', 'A little', 'Somewhat', 'A lot', 'More than anything'], vals: [-1, 0, 1, 2, 3, 4], hint: 'In your view, how much?' },
     // The commitments item: its top answer says why a White person keeps the commitment
     ac: { labels: ['That seems bad', 'Not me', 'Slightly', 'Somewhat', 'Strongly', 'Breaking your commitment always has a cost.'], vals: [-1, 0, 1, 2, 3, 4], hint: 'How true is this of you?' },
@@ -436,7 +435,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
   // [layer, type, reverse, scale, text, source]  source 'D' = written by Damon
   const RAW = {
     W: [
-      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from the ability to coordinate with others?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from the ability to coordinate with others?', 'D'],
       ['Virtue', 'story', 0, 's', "There's at least one relationship I've permanently damaged because I wouldn't let some unfairness to others slide. Looking back, I'd do it again.", 'D'],
       ['Virtue', 'costly', 0, 'ac', "I keep commitments I've come to regret, even when backing out would cost me nothing."],
       ['Virtue', 'costly', 0, 'a', "I try to abide by my family or community norms when I'm around them, even when they're inconvenient to me."],
@@ -455,7 +454,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Motive', 'behavior', 0, 'f', 'How often do you give your own time to help run a group or community you belong to, like organizing, volunteering or serving on a committee?'],
     ],
     U: [
-      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from relentlessly testing what we believe and why?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from relentlessly testing what we believe and why?', 'D'],
       ['Virtue', 'story', 0, 's', "I've said something I knew would make a relationship or situation harder for me because the alternative was letting something false go uncorrected.", 'D'],
       ['Virtue', 'value', 1, 'a', "I don't mind believing something comforting, even if it might not be quite true."],
       ['Motive', 'feeling', 0, 'a', "I feel joy/fascination from putting the pieces of a puzzle together, or seeking that 'click' feeling of deep understanding.", 'D'],
@@ -471,7 +470,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Motive', 'behavior', 0, 'f', 'How often do you spend free time learning how something works, just to understand it?'],
     ],
     B: [
-      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from knowing what you want and being willing to pay the price to get it?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from knowing what you want and being willing to pay the price to get it?', 'D'],
       // v7.23 (Damon, 2026-11-14): warmer Black wording, closer to Catherine (Wuthering Heights) and Killua (Hunter x Hunter).
       ['Virtue', 'story', 0, 's', "I've ended a relationship of some kind while it was still functional because it was holding me back from the life I deserve. I was willing to be judged for cutting it when it made sense to me to.", 'D'],
       ['Virtue', 'value', 1, 'a', 'I often hold back from asking for what I want because it feels selfish.'],
@@ -489,7 +488,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Strategy', 'value', 1, 'a', 'I avoid negotiating because pushing for more feels pushy.'],
     ],
     R: [
-      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from following your passions, even when others disapprove?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from following your passions, even when others disapprove?', 'D'],
       ['Virtue', 'story', 0, 's', "I've made some decision that cost me a lot based on a strong feeling that I couldn't fully justify at the time and still can't. I'm still glad I did.", 'D'],
       ['Virtue', 'value', 1, 'a', 'I often hide what I really feel so that things go smoothly.'],
       // v7.17 (Damon, 2026-11-13): R4 used to end "and seeing others do the same". That half is now R13, at the end.
@@ -508,7 +507,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
       ['Motive', 'feeling', 0, 'a', 'I feel joy/excitement from seeing others let their emotions run free.', 'D'],
     ],
     G: [
-      ['Virtue', 'strength', 0, 'h', 'How much does true strength flow from being willing to accept what is, and moving with it rather than against it?', 'D'],
+      ['Virtue', 'strength', 0, 'h', 'How much does real power flow from being willing to accept what is, and moving with it rather than against it?', 'D'],
       // v7.28 (Damon, 2026-11-28): G2 no longer assumes an earlier attempt to change them.
       ['Virtue', 'story', 0, 's', "Someone close to me has a habit or trait that frustrates me, and I've let them be who they are rather than pushing them to change it.", 'D'],
       // v7.22 (Damon, 2026-11-14): Green's core is "what survives is what works", not "natural" or "traditional" = good.
@@ -1549,7 +1548,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     COLORS.forEach(c => {
       const minL = lowestLayer(sc[c.k].facets), minS = sc[c.k].facets[LAYERS.indexOf(minL)].score;
       y += 34; dot(X0 + 9, y - 7, 9, P[c.k]); text(c.name, X0 + 28, y, 20, SANS, P.ink, { wt: 600 });
-      y = wrap(`Start with ${minL}: ${growStep(c.k, minL, minS)}`, X0 + 150, y, X1 - X0 - 150, 19, SANS, P.ink, 26) - 26;
+      y = wrap(`${minL}: ${growStep(c.k, minL, minS)}`, X0 + 150, y, X1 - X0 - 150, 19, SANS, P.ink, 26) - 26;
     });
     // shadow
     if (shadowShown()) {
@@ -1912,7 +1911,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     const changeHtml = COLORS.map(c => {
       const s = sc[c.k].score, fs = sc[c.k].facets, minL = lowestLayer(fs);
       const kindTip = li => growTier(fs[li].score) < 3 ? `It's in the ${growKind(fs[li].score)} range, so you get a step that fits that range.` : `It's over 90, so this layer is already a real strength.`;
-      const layTip = li => tipLayer(sc, c.k, li, (LAYERS[li] === minL ? `It's your lowest ${c.name} layer, so it's marked "Start here." ` : '') + kindTip(li));
+      const layTip = li => tipLayer(sc, c.k, li, kindTip(li));
       const steps = `<div class="grow"><ul class="steps">${LAYERS.map((L, li) => `<li class="${L === minL ? 'start' : ''}"><span class="lay">${tipSpan(`${L} ${Math.round(fs[li].score)}`, layTip(li))}</span><span>${esc(growStep(c.k, L, fs[li].score))}</span></li>`).join('')}</ul>${lancetsSvg(c, fs, minL, layTip)}</div>`;
       return `<div class="chg laywrap is-grow" style="--c:${c.css}"><div class="chg-head"><h3>${orb(c.k)}${c.name} <span class="mono tipnum" style="font-size:.9rem" data-tip="${esc(tipColor(sc, c.k))}">${Math.round(s)}</span></h3></div><p>${esc(GROWTH[c.k].offer)}</p>${steps}</div>`;
     }).join('');
@@ -2014,7 +2013,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
         <p class="toast">Bands: ${[['below 0', 'Rejects'], ['0–24', 'Trace'], ['25–49', 'Light'], ['50–69', 'Real'], ['70–84', 'Strong'], ['85–100', 'Defining']].map(([r, b]) => tipSpan(r + ' ' + b, BAND_MEAN[b])).join(', ')}. A ${tipSpan(50, TIP_AT[50])} means you averaged "Somewhat" on that color and a ${tipSpan(75, TIP_AT[75])} means you averaged "Strongly." Your identity is your top color plus any color close enough to it, counting only colors at ${tipSpan(FLOOR, TIP_AT.floor)} or more. Close enough means within ${tipSpan(NEAR_HOW, TIP_AT.near)}. All five within ${tipSpan(NEAR, TIP_AT.goldNear)} points of each other and at ${tipSpan(GOLD_AT, TIP_AT.gold)} or above is Golden, and so is all five at ${tipSpan(GOLD_ALL, TIP_AT.goldAll)} or above. If no color reaches ${tipSpan(FLOOR, TIP_AT.floor)} you're Colorless, and if none is above ${tipSpan(ELDRAZI, TIP_AT.eldrazi)} you're Eldrazi.</p>
       </div>
       <div class="card" id="sec-change">
-        <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. "Start here" marks the layer where that color is lowest for you. Having too much of a color is a separate issue, covered under Shadow.</p></div>
+        <div><h2>Ways to grow</h2><p class="lede">Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. Having too much of a color is a separate issue, covered under Shadow.</p></div>
         ${changeHtml}
       </div>
       <div class="card" id="sec-shadow">
@@ -2117,11 +2116,11 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
         p(`  Average of the three layers: ${fmt(o.base)}. Its strategies include its two trade-offs.`);
       });
       p('', 'Bands: below 0 Rejects, 0–24 Trace, 25–49 Light, 50–69 Real, 70–84 Strong, 85–100 Defining.');
-      head('Ways to grow', `Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90. "Start here" marks the layer where that color is lowest for you.`);
+      head('Ways to grow', `Every color gets a few ways to grow, whatever its score: the point is to build up all your virtues. Each step fits that layer's score, with a different step for 0–30, 31–60 and 61–90.`);
       COLORS.forEach(c => {
         const fs = sc[c.k].facets, minL = lowestLayer(fs);
         p('', `${c.name} (${num(sc[c.k].score)}). ${GROWTH[c.k].offer}`);
-        LAYERS.forEach((L, li) => p(`  ${L} ${num(fs[li].score)}${L === minL ? ', start here' : ''} (${growKind(fs[li].score)} step): ${growStep(c.k, L, fs[li].score)}`));
+        LAYERS.forEach((L, li) => p(`  ${L} ${num(fs[li].score)} (${growKind(fs[li].score)} step): ${growStep(c.k, L, fs[li].score)}`));
       });
       head('Shadow: too much, and under stress', 'Every color has a shadow: what it looks like unbalanced or under stress. This is a separate meter. It never lowers or raises your color bars.');
       COLORS.filter(c => sc[c.k].score >= FLAG_AT && ENEMIES[c.k].every(e => sc[e].score < 50)).forEach(c =>
