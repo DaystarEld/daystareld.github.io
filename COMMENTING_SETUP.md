@@ -12,7 +12,7 @@ I've implemented a hybrid commenting system for your site:
 - No external dependencies - comments load instantly
 
 ### 2. **New Comments → Giscus** ✅  
-- Added Giscus commenting widget to all 120 pages with old comments
+- Giscus commenting widget on every chapter, blog post, podcast episode and story page
 - Uses GitHub Discussions (free, open-source, privacy-friendly)
 - Comments are stored in your GitHub repository
 - Supports reactions, markdown, code blocks
@@ -21,38 +21,40 @@ I've implemented a hybrid commenting system for your site:
 ## Pages With Comments
 
 Comments have been added to:
-- **104 Pokemon chapters** (chapters 6-142)
-- **16 blog posts** (Guardian, HPMOR Remix, Philosophy of Therapy, etc.)
+- Every Pokemon chapter and extra page
+- Every blog post
+- Every Rationally Writing episode
+- Guardian, HPMOR Remix, Hearts and Minds, Because Prophecy
 
 ## How to Complete the Giscus Setup
 
-### Step 1: Enable GitHub Discussions
-1. Go to your repo: https://github.com/daystareld/daystareld.github.io
-2. Click **Settings** tab
-3. Scroll down to **Features** section
-4. Check ☑️ **Discussions**
+All Giscus settings now live in one file, `comments.js`. Every page with
+comments loads it, so nothing has to be edited page by page.
 
-### Step 2: Install Giscus App
-1. Visit: https://github.com/apps/giscus
-2. Click **Install**
-3. Select **daystareld/daystareld.github.io** repository
-4. Click **Install & Authorize**
+1. **Discussions**: already enabled on the repo.
+2. **Install the Giscus app**: https://github.com/apps/giscus → Install →
+   "Only select repositories" → `daystareld/daystareld.github.io`.
+3. **Create a "Comments" category**: repo → Discussions → the pencil next to
+   Categories → New category. Name it `Comments` and choose the
+   **Announcement** format (only you and Giscus can start threads there,
+   which stops people opening random discussions).
+4. **Get the category ID**: on https://giscus.app enter the repo, pick the
+   `Comments` category, and copy `data-category-id` (starts with `DIC_`).
+5. Put it in `comments.js` in place of `REPLACE_WITH_CATEGORY_ID`.
+   (`repoId` is already filled in.)
 
-### Step 3: Get Your Configuration IDs
-1. Visit: https://giscus.app
-2. Enter your repo: `daystareld/daystareld.github.io`
-3. Select mapping: **pathname** (already configured)
-4. Select Discussion Category: **Comments** (you may need to create this category first)
-5. The page will generate two IDs:
-   - `data-repo-id="R_xxxxx"`
-   - `data-category-id="DIC_xxxxx"`
-6. Copy these IDs
+## Adding comments to a new page
 
-### Step 4: Update Your HTML Files
-You'll need to replace the placeholder IDs in all 120 pages. I can help with this once you have the IDs!
+Paste this just before `</main>`:
 
-**Find:** `REPLACE_WITH_REPO_ID` and `REPLACE_WITH_CATEGORY_ID`  
-**Replace with:** Your actual IDs from giscus.app
+```html
+<div class="new-comments-section">
+    <h2 class="comments-title">Leave a Comment</h2>
+    <p class="comments-note">Comments use GitHub Discussions, so you'll need a free GitHub account to post.</p>
+    <div class="giscus"></div>
+    <script src="/comments.js" defer></script>
+</div>
+```
 
 ## Testing
 
