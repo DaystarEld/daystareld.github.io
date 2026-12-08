@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.53. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.54. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: one narrow column; quiz is one card per screen, results are a ledger of five mana bars then every answer itemized. */
 :root {
@@ -12,7 +12,7 @@
   --w: #c9a53a; --u: #2d6db3; --b: #4b3f58; --r: #c23f2e; --g: #2e7b49; --w-glass: #e3d5a6;
   --f-display: "Marcellus", "Times New Roman", serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --f-mono: var(--f-body); /* v7.54: Plex Mono dropped, numbers use Plex Sans tabular figures */
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #111318; --surface: #1a1d24; --ink: #eceef3; --muted: #9aa1b0; --line: #2d323c; --soft: #232731;
@@ -22,6 +22,7 @@
   --w: #e3c766; --u: #67a3e6; --b: #a493b9; --r: #ea6a54; --g: #5db57b; --w-glass: #ecdfb4; color-scheme: dark }
 
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+.count, .opt .k, .layermap td, .bar-score, .facet b, .axis, .tag, .lg-pts, .mono, .formula, .mk, .cf-pts, .idchip b, .wl-score, .ln-score { font-variant-numeric: tabular-nums; }
 .wrap { max-width: 720px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 24px; }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 400; text-wrap: balance; margin: 0; }
 h1 { font-size: 2.4rem; line-height: 1.1; }
@@ -47,7 +48,7 @@ ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column
 .track { height: 4px; background: var(--soft); border-radius: 2px; overflow: hidden; }
 .track > span { display: block; height: 100%; background: var(--ink); transition: width .2s; }
 .count { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); }
-.qtext { font-size: 1.3rem; line-height: 1.4; font-family: var(--f-display); }
+.qtext { font-size: 1.3rem; line-height: 1.45; font-family: var(--f-body); }
 .scale-hint { font-size: .8rem; color: var(--muted); }
 .opts { display: grid; gap: 8px; }
 .opt { display: flex; gap: 12px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 11px 14px; }
@@ -238,7 +239,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .secbtn:focus-visible, .ledgerbox > summary:focus-visible { outline: 2px solid var(--u); outline-offset: 2px; }
 .card[id] { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
 
-.summary p:first-of-type { font-family: var(--f-display); font-size: 1.28rem; line-height: 1.45; }
+.summary p:first-of-type { font-family: var(--f-body); font-size: 1.2rem; line-height: 1.5; }
 
 .bar-row, .axis, .shadow-row { grid-template-columns: 88px 1fr 86px; }
 .bar-row { padding: 8px 6px; margin-inline: -6px; transition: background-color .15s; }
@@ -1466,7 +1467,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     try { await document.fonts.ready; } catch (e) {}
     const P = { bg: '#f3f4f7', card: '#ffffff', ink: '#1a1c23', muted: '#5b6170', line: '#dcdfe6', soft: '#eceef3',
       W: '#c9a53a', U: '#2d6db3', B: '#4b3f58', R: '#c23f2e', G: '#2e7b49' };
-    const DISP = '"Marcellus", "Times New Roman", serif', SANS = '"IBM Plex Sans", system-ui, sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
+    const DISP = '"Marcellus", "Times New Roman", serif', SANS = '"IBM Plex Sans", system-ui, sans-serif', MONO = SANS;
     const Wd = 1080, X0 = 60, X1 = Wd - 60;
     const cv = document.createElement('canvas'); cv.width = Wd * 2; cv.height = 5200 * 2;
     const ctx = cv.getContext('2d'); ctx.scale(2, 2);
