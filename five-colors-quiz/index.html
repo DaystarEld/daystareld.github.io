@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Five Colors Quiz</title>
-<!-- Five Colors Quiz, standalone build of v7.52. One self-contained file: host it anywhere. -->
+<!-- Five Colors Quiz, standalone build of v7.53. One self-contained file: host it anywhere. -->
 <meta name="description" content="How much of each Magic: the Gathering color do you have? Each color gets its own 0-100 bar, scored on your answers alone, with ways to grow in all five.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,6 +218,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .wheel .wg.edge { stroke: color-mix(in srgb, var(--muted) 50%, transparent); }
 .wheel .ws { fill: url(#wheelfill); fill-opacity: .34; stroke: var(--ink); stroke-opacity: .6; stroke-width: 1.5; stroke-linejoin: round; }
 .wheel .wheel-orb { stroke: var(--surface); stroke-width: 3; }
+/* v7.53: each slice of the window shows what its color means on hover or tap */
+.wheel .wheel-slice { fill: #fff; fill-opacity: 0; stroke: none; pointer-events: all; transition: fill-opacity .15s; }
+.wheel .wheel-slice:hover, .wheel .wheel-slice[aria-describedby] { fill-opacity: .1; }
 .wl-score { font-family: var(--f-mono); font-size: 21px; font-weight: 500; fill: var(--ink); }
 .wl-name { font-family: var(--f-body); font-size: 13px; fill: var(--muted); letter-spacing: .04em; }
 .wheel-node:not(.on) .wl-score { fill: var(--muted); }
@@ -394,6 +397,15 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     B: { Virtue: 'Self-reliance, will to power, paying the price', Motive: 'Satisfaction, power, status', Strategy: 'Leverage, opportunity, self-interest' },
     R: { Virtue: 'Courage, authenticity, passion', Motive: 'Freedom and aliveness', Strategy: 'Action, impulse, following feeling' },
     G: { Virtue: 'Acceptance, patience, humility', Motive: 'Harmony and belonging', Strategy: 'Attunement, working with what already works, letting things grow' },
+  };
+  // v7.53 (Damon, 2026-12-08): hovering or tapping a color's slice of the window shows what that color means.
+  // Built from LAYER_DESC (motive, virtues, strategies) and each color's guiding question.
+  const COLOR_MEANING = {
+    W: 'White wants peace and the common good, and gets there through fairness, integrity, and shared rules people can rely on. Its question: "What is the right thing to do?"',
+    U: 'Blue wants understanding and to keep getting better, and gets there through honesty, curiosity, and careful thought. Its question: "What makes the most sense?"',
+    B: 'Black wants satisfaction, power, and a life of its own choosing, and gets there through self-reliance and a willingness to pay the price. Its question: "What do I want here, and what will it take to get it?"',
+    R: 'Red wants freedom and to feel fully alive, and gets there through courage, authenticity, and acting on what it feels. Its question: "What do I actually feel like doing?"',
+    G: 'Green wants harmony and belonging, and gets there through patience, acceptance, and working with what already works. Its question: "What\'s already working here, and what would I lose by changing it?"',
   };
   const LAYER_HELP = {
     Virtue: "Virtues are what you admire and will pay a price for: the qualities you'd stand up for even when they cost you. They come from the true-strength questions, your stories of things you've done, the statements that cost you something, and the reasons you gave on the virtue flavor screens.",
@@ -1858,7 +1870,10 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
     const ang = i => (-90 + 72 * i) * Math.PI / 180, f = n => n.toFixed(1);
     const pt = (i, r) => [r * Math.cos(ang(i)), r * Math.sin(ang(i))];
     const label = COLORS.map(c => `${c.name} ${Math.round(sc[c.k].score)}`).join(', ');
+    const slice = i => { const a0 = (-126 + 72 * i) * Math.PI / 180, a1 = a0 + 72 * Math.PI / 180;
+      return `M0,0 L${f(100 * Math.cos(a0))},${f(100 * Math.sin(a0))} A100,100 0 0 1 ${f(100 * Math.cos(a1))},${f(100 * Math.sin(a1))} Z`; };
     return `<svg class="wheel" viewBox="-195 -174 390 322" role="img" aria-label="Your window on the color wheel: ${label}">
+      ${COLORS.map((c, i) => `<path class="wheel-slice" d="${slice(i)}" data-tip="${esc(COLOR_MEANING[c.k])}"></path>`).join('')}
       ${COLORS.map((c, i) => {
         const [x, y] = pt(i, 121), [lx, ly0] = pt(i, 153), ly = ly0 > 0 ? ly0 + 5 : ly0, on = id.ks.includes(c.k);
         return `<g class="wheel-node${on ? ' on' : ''}" style="--i:${i}" data-tip="${esc(tipColor(sc, c.k) + ` In the window, ${c.name}'s picture is lit from the center out to this score.`)}"><circle class="wheel-orb" cx="${f(x)}" cy="${f(y)}" r="${on ? 12 : 9}" style="fill:${c.css}"></circle>
@@ -1999,7 +2014,7 @@ button [data-tip], summary [data-tip] { cursor: inherit; }
           <!-- v7.37 (Damon, 2026-12-05): point people past the buttons to the growth advice. -->
           <p class="hero-note">Scroll down past these buttons for advice on your growth edges: ways to grow in every color. For help exploring them safely, see <a href="https://www.lesswrong.com/posts/ifa45nkAZiF5Msubi/comfort-zone-exploration" target="_blank" rel="noopener">Comfort Zone Exploration</a>.</p>
         </div>
-        <figure class="wheelbox"><div class="winbox"><canvas class="glass" aria-hidden="true"></canvas>${wheelSvg(sc, id)}</div><figcaption>Each color's picture is lit from the center out to its score, with the rim at ${tipSpan(100, TIP_RIM)}: White's sun, Blue's sea, Black's night, Red's fire and Green's tree.</figcaption></figure>
+        <figure class="wheelbox"><div class="winbox"><canvas class="glass" aria-hidden="true"></canvas>${wheelSvg(sc, id)}</div><figcaption>Each color's picture is lit from the center out to its score, with the rim at ${tipSpan(100, TIP_RIM)}: White's sun, Blue's sea, Black's night, Red's fire and Green's tree. Hover over or tap a slice to see what its color means.</figcaption></figure>
       </header>
       ${notes.join('')}
       <nav class="secnav" aria-label="Sections of your result">${SECTIONS.map(x => `<button class="secbtn" data-go="${x[0]}">${x[1]}</button>`).join('')}</nav>
