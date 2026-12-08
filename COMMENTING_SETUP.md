@@ -31,17 +31,10 @@ Comments have been added to:
 All Giscus settings now live in one file, `comments.js`. Every page with
 comments loads it, so nothing has to be edited page by page.
 
-1. **Discussions**: already enabled on the repo.
-2. **Install the Giscus app**: https://github.com/apps/giscus → Install →
-   "Only select repositories" → `daystareld/daystareld.github.io`.
-3. **Create a "Comments" category**: repo → Discussions → the pencil next to
-   Categories → New category. Name it `Comments` and choose the
-   **Announcement** format (only you and Giscus can start threads there,
-   which stops people opening random discussions).
-4. **Get the category ID**: on https://giscus.app enter the repo, pick the
-   `Comments` category, and copy `data-category-id` (starts with `DIC_`).
-5. Put it in `comments.js` in place of `REPLACE_WITH_CATEGORY_ID`.
-   (`repoId` is already filled in.)
+Setup is complete: Discussions is on, the Giscus app is installed, and
+comments go into the **Announcements** category (announcement format, so only
+you and Giscus can start threads). Each page gets its own discussion, named
+after its path, the first time someone comments.
 
 ## Adding comments to a new page
 

@@ -4,8 +4,8 @@
   var GISCUS = {
     repo: 'daystareld/daystareld.github.io',
     repoId: 'R_kgDOPl5e3Q',
-    category: 'Comments',
-    categoryId: 'REPLACE_WITH_CATEGORY_ID'
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOPl5e3c4CwqxV'
   };
 
   var style = document.createElement('style');
